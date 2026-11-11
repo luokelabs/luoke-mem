@@ -1,0 +1,44 @@
+{
+  "reply": {
+    "id": 15,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "归档了 2 件。不算回答，记忆也不会自己再问。",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 15,
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "_meta": {
+        "ai.luoke/user-action": {
+          "at": "2026-11-06T10:06:00+08:00",
+          "componentId": "b11",
+          "surfaceId": "asks"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "arguments": {
+        "asks": [
+          1,
+          3
+        ],
+        "op": "archive"
+      },
+      "name": "mem_archive"
+    }
+  }
+}

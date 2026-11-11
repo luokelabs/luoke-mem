@@ -171,6 +171,15 @@ class PageTests(unittest.TestCase):
         self.get("/api/forget-all", body={"confirm": ui.CLEAR_WORD})
         self.assertEqual(self.get("/api/summary")["sources"], [])
 
+    def test_a_whole_family_refused_from_the_page(self):
+        mem = Memory(self.path, tool="luoke-mail")
+        ids = [mem.propose("fact", f"使用服务{c}", [mem.record("third_party", "statement", f"来信{c}", topic="received-mail")], topic=f"服务:{c}")
+               for c in "甲乙"]
+        mem.close()
+        self.assertEqual(self.get(f"/api/note?id={ids[0]}")["family"], {"name": "服务", "count": 2})
+        self.assertEqual(self.get("/api/change", body={"op": "reject-family", "id": ids[0]})["count"], 2)
+        self.assertEqual(self.get(f"/api/note?id={ids[1]}")["status"], "rejected")
+
     def test_a_connection_that_says_nothing_does_not_hold_the_page(self):
         import socket
         hang = socket.create_connection(("127.0.0.1", self.port))      # a browser's preconnect, say

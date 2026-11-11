@@ -18,7 +18,7 @@ In the system documentation: [Memory](https://luokelabs.github.io/luoke-atlas/#m
 
 ## Status
 
-In closed testing. beta1 uses 0.25.8 (the `beta` branch); `main` is at 0.26.2.
+In closed testing. beta1 uses 0.25.8 (the `beta` branch); `main` is at 0.36.0.
 
 The memory is installed with Luoke and needs what Luoke needs: a Mac with Apple silicon, macOS 26.2 or later, 16 GB of memory or more (see the top-level [README](https://github.com/luokelabs/luoke/blob/main/README.en.md#download-and-feedback)). The memory itself needs no model; learning from typing and mail uses Luoke's models. Without Luoke it simply doesn't learn — reading and writing work as usual.
 
@@ -84,6 +84,6 @@ Design and principles: [DESIGN.md](DESIGN.md) (in Chinese).
 
 ## License, security, contributing
 
-- License: [MIT](LICENSE), © 2026 螺壳实验室 Luoke Labs
+- License: [Apache-2.0](LICENSE), © 2026 螺壳实验室 Luoke Labs; the name, icon and brand assets are not licensed, see [NOTICE](NOTICE). Versions released up to 0.27.3 remain under MIT
 - Security issues: see [SECURITY.md](SECURITY.md)
 - Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md)

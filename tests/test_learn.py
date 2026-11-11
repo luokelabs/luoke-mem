@@ -435,7 +435,7 @@ class LearnTests(unittest.TestCase):
         stale = self.whole._note("interest", "旧话题", "inferred", "active",
                                  [self.ime.record("user", "statement", "旧", topic="ime-commit", happened_at="2026-05-01 10:00:00")])
         r = L.ruminate(self.whole, NOW)
-        self.assertEqual(r, {"tidied": 2, "demoted": 0, "habits": 0, "undone": 0, "questions": 2, "suggestions": 1})   # + the label-only dislike
+        self.assertEqual(r, {"tidied": 2, "demoted": 0, "habits": 0, "undone": 0, "people": 0, "names": 0, "questions": 2, "suggestions": 1})   # + the label-only dislike
         self.assertEqual(self.whole.note(stale)["status"], "superseded")     # one segment, in effect or not: set aside
         agent = Memory(self.path, tool="luoke-agent")
         listed = agent.asks(now=LATER)
@@ -447,7 +447,7 @@ class LearnTests(unittest.TestCase):
         self.assertTrue(q["why"].startswith("你几次自己这样处理") and "确认后" in q["why"], q["why"])   # as its evidence is
         self.assertEqual({a["about_note"] for a in listed[1:]} - set(guesses), set())
         self.assertNotIn(other, [a["about_note"] for a in listed])            # read off others' letters: not asked
-        self.assertEqual(L.ruminate(self.whole, NOW), {"tidied": 0, "demoted": 0, "habits": 0, "undone": 0, "questions": 0, "suggestions": 0})   # 2 a day
+        self.assertEqual(L.ruminate(self.whole, NOW), {"tidied": 0, "demoted": 0, "habits": 0, "undone": 0, "people": 0, "names": 0, "questions": 0, "suggestions": 0})   # 2 a day
         agent.reply(q["id"], "later", now=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(NOW)))
         self.assertEqual(L.ruminate(self.whole, NOW + 86400)["questions"], 1)     # next day: the third; the demoted one waits
         self.assertEqual(L.ruminate(self.whole, NOW + 8 * 86400)["questions"], 1)  # a week on: the put-off one again
@@ -455,6 +455,89 @@ class LearnTests(unittest.TestCase):
         self.assertFalse(asked & set(quiet + [stale]))
         letter.close()
         agent.close()
+
+    def test_an_archived_question_waits_and_is_not_asked_again_by_itself(self):
+        """归档 (0.34): put away, not answered -- rumination asks nothing new about it however long it waits (以后再说
+        is asked again after a week); it does not expire; put back, it is open again with the time it had left, under
+        a new number; its note settled on a page meanwhile, it is closed."""
+        letter = Memory(self.path, tool="luoke-mail")
+        binned = lambda s: letter.record("user", "activity", "移到垃圾箱", topic="mail-acted",   # noqa: E731
+                                         data={"sender": s, "action": "trash", "by": "user"})
+        for t in ("某商城", "某书店"):
+            letter.propose("preference", f"{t}的邮件都移到垃圾箱", [binned(t), binned(t)],
+                           data={"sender": t, "action": "trash", "category": "promotion"})
+        L.ruminate(self.whole, NOW)
+        at = lambda d: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(NOW + d * 86400))  # noqa: E731
+        agent = Memory(self.path, tool="luoke-agent")
+        put, off = agent.asks(now=at(0))
+        agent.reply(put["id"], "archive", now=at(1))
+        agent.reply(off["id"], "later", now=at(1))
+        self.assertEqual(agent.asks(now=at(1)), [])
+        for d in (8, 30, 90):
+            L.ruminate(self.whole, NOW + d * 86400)
+        count = lambda nid: self.whole.db.execute("SELECT COUNT(*) FROM asks WHERE about_note=?", (nid,)).fetchone()[0]  # noqa: E731
+        self.assertEqual(count(put["about_note"]), 1)                       # never asked again by itself
+        self.assertGreater(count(off["about_note"]), 1)                      # 以后再说: asked again
+        self.assertEqual([a["id"] for a in agent.asks(status=["archived"])], [put["id"]])   # still there, not expired
+        with self.assertRaises(ValueError):
+            agent.reply(put["id"], "yes", now=at(90))                       # archived: not answered from the list
+        new = agent.unarchive(put["id"], now=at(90))
+        self.assertNotEqual(new, put["id"])
+        back, = [a for a in agent.asks(now=at(90)) if a["about_note"] == put["about_note"]]
+        self.assertEqual((back["id"], back["status"], back["text"], back["created_at"]), (new, "open", put["text"], put["created_at"]))
+        self.assertEqual(back["expires_at"], at(14 + 89))                    # the 13 days it had left when put away
+        with self.assertRaises(ValueError):
+            agent.unarchive(new, now=at(90))
+        agent.reply(new, "archive", now=at(91))
+        self.whole.confirm(put["about_note"], now=at(92))                    # settled on a page meanwhile
+        self.assertEqual(agent.asks(status=["archived"]), [])
+        self.assertEqual(agent.asks(status=["answered"])[0]["id"], new)
+        letter.close()
+        agent.close()
+
+    def test_an_archived_question_goes_with_its_note_and_counts_for_nothing(self):
+        """归档 (0.34): what the memory asked about a note that is folded or merged into another, set aside, gives way
+        to a new run of the topics or is now a thing of the past is taken back, archived as well as open -- put back,
+        it would ask about what is no longer there. An archived one was not left unanswered past its time (its time
+        stood still): taken back long after the 14 days it had, it moves no bar (fit.tally)."""
+        from luoke_mem import fit
+        from luoke_mem import topics as T
+        mail = Memory(self.path, tool="luoke-mail")
+        read = lambda: mail.record("user", "statement", "看了一篇文章", topic="mail-read", happened_at="2026-08-20 10:00:00")  # noqa: E731
+        sent = lambda d: mail.record("user", "statement", "署名", topic="sent-mail", happened_at=d)   # noqa: E731
+        asks = {}
+        def archived(nid):
+            asks[nid] = self.whole.ask("question", f"第 {nid} 条，对吗？", "想确认", about_note=nid, key=f"note:{nid}",
+                                       answer={"type": "yes_no"}, expires_at="2026-09-15 09:00:00", now="2026-09-01 09:00:00")
+            self.whole.reply(asks[nid], "archive", now="2026-09-02 09:00:00")
+            return nid
+        def left():
+            with self.whole._lock:
+                rows = {r[0]: r[1:] for r in self.whole.db.execute("SELECT about_note, status, expires_at FROM asks")}
+            return [n for n in asks if rows[n] != ("withdrawn", None)]
+        mail._note("fact", "使用 Apple Mail", "inferred", "proposed", [sent("2026-08-01")], topic="其他")
+        folded = archived(mail._note("fact", "邮件客户端：使用 Apple Mail 客户端", "inferred", "proposed", [sent("2026-08-09")],
+                                     topic="邮件客户端"))
+        mail._note("interest", "本地大模型推理优化", "inferred", "proposed", [read()])
+        merged = archived(mail._note("interest", "本地大模型推理加速", "inferred", "proposed", [read()]))
+        old = archived(mail._note("fact", "单位：某公司", "inferred", "active", [sent("2014-03-01"), sent("2014-03-20")], topic="单位"))
+        drawn = archived(self.whole.propose("interest", "行云", [read()], why=T.WHY))
+        before = fit.tally(self.whole)
+        L._tidy(self.whole, "2026-10-14 10:00:00")                     # a fact folded, nothing set aside
+        self.assertEqual(left(), [merged, old, drawn])
+        aside = archived(self.whole._note("term", "文档", "inferred", "proposed", [self.typed("文档发一下", 13)]))
+        L._tidy(self.whole, "2026-10-14 11:00:00")                     # an everyday word set aside
+        self.assertEqual(left(), [merged, old, drawn])
+        self.whole.merge_similar()                                     # a topic named in other words
+        self.assertEqual(left(), [old, drawn])
+        self.whole.age(now="2026-10-19 10:00:00")                      # a thing of the past
+        self.assertEqual(left(), [drawn])
+        T.again(self.whole, now="2026-10-20 10:00:00")                  # the topics drawn again from the start
+        self.assertEqual(left(), [])
+        self.assertEqual([self.whole.note(n)["status"] for n in (folded, merged, old, drawn, aside)],
+                         ["superseded", "superseded", "past", "superseded", "superseded"])
+        self.assertEqual(fit.tally(self.whole), before)
+        mail.close()
 
     def test_a_habit_by_hand_is_offered_at_once_for_its_kind_of_mail(self):
         """What the user archives by hand -- in luoke-mail or elsewhere -- twice, however close
@@ -699,6 +782,32 @@ class LearnTests(unittest.TestCase):
         out = T.parse('{"interests": [{"text": "%s", "evidence": [1]}], "dislikes": []}' % long, 1)
         self.assertEqual([i["text"] for i in out["interests"]], [long])
 
+    def test_a_latin_term_counts_as_a_word_of_its_own(self):
+        """"hub" had three days of evidence, two of them "github": asked about, and it was hardly typed."""
+        for day in (10, 11, 12):
+            self.typed("然后你 github 上看看", day)
+        self.typed("我们跟 hub 也这么通信", 13)
+        self.assertEqual(L._term(self.whole, "hub", [], "2026-10-14 10:00:00"), "not yet")
+        self.assertEqual(self.whole.notes(kinds=["term"], status=["proposed"]), [])
+        self.assertEqual(L._term(self.whole, "github", [], "2026-10-14 10:00:00") > 0, True)
+        self.assertEqual(L._times("GPT4o、gpt、gpt-4", "gpt"), 2)
+        self.assertEqual(L._times("星火星火", "星火"), 2)                          # Chinese has no word edges to go by
+
+    def test_a_term_counted_inside_longer_words_is_set_aside(self):
+        ids = [self.typed("然后你 github 上看看", day) for day in (10, 11, 12)]
+        nid = self.whole.propose("term", "hub", ids, now="2026-10-14 10:00:00")
+        L.ruminate(self.whole, NOW)
+        self.assertEqual(self.whole.note(nid)["status"], "superseded")
+        self.assertEqual(Memory(self.path, tool="luoke-agent").asks(now=LATER), [])
+
+    def test_a_term_in_effect_by_letters_of_longer_words_is_a_guess_again(self):
+        ids = [self.typed("oc 和 ocr 还有 macos", day) for day in (10, 11, 12)]
+        nid = self.whole.conclude("term", "oc", ids, now="2026-10-14 10:00:00")
+        kept = self.whole.conclude("term", "ocr", ids, now="2026-10-14 10:00:00")    # no longer word holds it: nothing inflated
+        L.ruminate(self.whole, NOW)
+        self.assertEqual(self.whole.note(nid)["status"], "proposed")
+        self.assertEqual(self.whole.note(kept)["status"], "active")
+
     def test_everyday_words_and_one_segment_topics_are_not_guesses(self):
         """luoke-mem#2: an everyday word is never a term, whatever the model says; a topic on one segment waits."""
         for day in (10, 11, 12):
@@ -773,11 +882,12 @@ class LearnTests(unittest.TestCase):
         mail.close()
 
     def test_asking_a_little_more(self):
-        """A term a day short is asked a little early; an institution gone quiet, or a confirmed fact the
+        """A topic a day short is asked a little early, a term never (it only ranks candidates); an institution gone quiet, or a confirmed fact the
         letters now word otherwise, is asked whether it still holds. Still at most two a day."""
         for day in (11, 12):
             self.typed("行云上线了", day)
-        near = self.whole.propose("term", "行云", [r["id"] for r in L._typed(self.whole)])
+        term = self.whole.propose("term", "行云", [r["id"] for r in L._typed(self.whole)])
+        near = self.whole.propose("interest", "行云项目", [r["id"] for r in L._typed(self.whole)])
         mail = Memory(self.path, tool="luoke-mail")
         quiet = mail.propose("fact", "在某券商有账户", [mail.record("third_party", "statement", "某券商来信", topic="received-mail",
                              data={"count": 40, "months": 20, "opened": 10, "last": "2026-03"})], topic="账户:某券商")
@@ -786,7 +896,31 @@ class LearnTests(unittest.TestCase):
         asked = {a["about_note"]: a for a in Memory(self.path, tool="luoke-agent").asks(now=LATER)}
         self.assertEqual((r["questions"], set(asked)), (2, {near, quiet}))
         self.assertIn("再多一天就会直接记下", asked[near]["why"])
+        self.assertNotIn(term, asked)
         self.assertEqual(asked[quiet]["text"], "「在某券商有账户」，现在还是这样吗？")
+
+    def test_a_day_short_only_by_what_counts(self):
+        """A topic whose typing is older than STALE_DAYS is not a day short: those days do not count towards it."""
+        old = [self.ime.record("user", "statement", "行云上线了", topic="ime-commit", data={"app": "com.apple.Notes"},
+                               happened_at=f"2026-06-{d} 10:00:00") for d in (20, 21)]
+        stale = self.whole.propose("interest", "行云项目", old)
+        L.ruminate(self.whole, NOW)
+        self.assertNotIn(stale, {a["about_note"] for a in Memory(self.path, tool="luoke-agent").asks(now=LATER)})
+
+    def test_again_lets_topics_go_only_where_the_task_runs(self):
+        """learn --again on a Mac without the topics task kept nothing: the topics gave way and none came back."""
+        from luoke_mem import topics as T
+        mail = Memory(self.path, tool="luoke-mail")
+        rid = mail.record("user", "statement", "看了一篇讲行云的文章", topic="mail-read", happened_at="2026-10-01 10:00:00")
+        mail.close()
+        nid = self.whole.propose("interest", "行云", [rid], why=T.WHY)
+        T.again_later(self.whole)
+        hub = Hub(self.sock, version="test")
+        self.assertEqual(T.run(self.whole, hub, now=NOW)["why"], "task unsupported")
+        self.assertEqual(self.whole.note(nid)["status"], "proposed")
+        self.hub_server.topics = lambda text: {"interests": [], "dislikes": []}
+        T.run(self.whole, hub, now=NOW)
+        self.assertEqual(self.whole.note(nid)["status"], "superseded")
 
 
     def test_a_messy_answer_is_kept_to_what_can_be_true(self):

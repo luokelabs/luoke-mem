@@ -1,0 +1,1669 @@
+{
+  "reply": {
+    "id": 9,
+    "jsonrpc": "2.0",
+    "result": {
+      "contents": [
+        {
+          "mimeType": "application/json",
+          "text": [
+            {
+              "createSurface": {
+                "catalogId": "ai.luoke/a2ui/agent/1",
+                "surfaceId": "kept"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateComponents": {
+                "components": [
+                  {
+                    "children": [
+                      "h1",
+                      "r9",
+                      "t10",
+                      "f-q",
+                      "r12",
+                      "t13",
+                      "k-sure",
+                      "t14",
+                      "t15",
+                      "r19",
+                      "t20",
+                      "t21",
+                      "r25",
+                      "t26",
+                      "t27",
+                      "r31",
+                      "t32",
+                      "t33",
+                      "r37",
+                      "t38",
+                      "t39",
+                      "r43",
+                      "t44",
+                      "t45",
+                      "r49",
+                      "t50",
+                      "t51",
+                      "r55",
+                      "t56",
+                      "t57",
+                      "r61",
+                      "t62",
+                      "t63",
+                      "r67",
+                      "t68",
+                      "t69",
+                      "r73",
+                      "t74",
+                      "t75",
+                      "r79",
+                      "t80",
+                      "t81",
+                      "r85",
+                      "t86",
+                      "t87",
+                      "r91",
+                      "t92",
+                      "t93",
+                      "r97",
+                      "t98",
+                      "t99",
+                      "r103",
+                      "t104",
+                      "r106"
+                    ],
+                    "component": "Column",
+                    "id": "root"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "h1",
+                    "text": "记下的",
+                    "variant": "h4"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b2-text",
+                    "component": "Button",
+                    "id": "b2",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b2-text",
+                    "text": "全部 23"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "fact"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b3-text",
+                    "component": "Button",
+                    "id": "b3",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b3-text",
+                    "text": "关于你 3"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "interest"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b4-text",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b4-text",
+                    "text": "关注的话题 16"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "term"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b5-text",
+                    "component": "Button",
+                    "id": "b5",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b5-text",
+                    "text": "常用说法 4"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "taste"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b6-text",
+                    "component": "Button",
+                    "id": "b6",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b6-text",
+                    "text": "精选的口味 1"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "view": "recent"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b7-text",
+                    "component": "Button",
+                    "id": "b7",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b7-text",
+                    "text": "最近记下的"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "view": "past"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b8-text",
+                    "component": "Button",
+                    "id": "b8",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b8-text",
+                    "text": "以前的事 1"
+                  },
+                  {
+                    "children": [
+                      "b2",
+                      "b3",
+                      "b4",
+                      "b5",
+                      "b6",
+                      "b7",
+                      "b8"
+                    ],
+                    "component": "Row",
+                    "id": "r9"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t10",
+                    "text": "螺壳的工具会用这些。不对的点「不对」，以后不再提；「忘掉」连它的依据一起删掉，删了找不回来。",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "TextField",
+                    "id": "f-q",
+                    "label": "搜索",
+                    "value": {
+                      "path": "/fields/q"
+                    }
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "q": {
+                              "path": "/fields/q"
+                            }
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b11-text",
+                    "component": "Button",
+                    "id": "b11"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b11-text",
+                    "text": "搜索"
+                  },
+                  {
+                    "children": [
+                      "b11"
+                    ],
+                    "component": "Row",
+                    "id": "r12"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t13",
+                    "text": "全部 · 23 条",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "CheckBox",
+                    "id": "k-sure",
+                    "label": "我知道删了找不回来",
+                    "value": {
+                      "path": "/checks/sure"
+                    }
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t14",
+                    "text": "林晓"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t15",
+                    "text": "常用说法 · 依据 2 条 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 32,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b16-text",
+                    "component": "Button",
+                    "id": "b16",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b16-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 32,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b17-text",
+                    "component": "Button",
+                    "id": "b17",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b17-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "32"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b18-text",
+                    "component": "Button",
+                    "id": "b18",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b18-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b16",
+                      "b17",
+                      "b18"
+                    ],
+                    "component": "Row",
+                    "id": "r19"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t20",
+                    "text": "Lei Wang"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t21",
+                    "text": "常用说法 · 依据 2 条 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 31,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b22-text",
+                    "component": "Button",
+                    "id": "b22",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b22-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 31,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b23-text",
+                    "component": "Button",
+                    "id": "b23",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b23-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "31"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b24-text",
+                    "component": "Button",
+                    "id": "b24",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b24-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b22",
+                      "b23",
+                      "b24"
+                    ],
+                    "component": "Row",
+                    "id": "r25"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t26",
+                    "text": "Wang Lei"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t27",
+                    "text": "常用说法 · 依据 2 条 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 30,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b28-text",
+                    "component": "Button",
+                    "id": "b28",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b28-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 30,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b29-text",
+                    "component": "Button",
+                    "id": "b29",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b29-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "30"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b30-text",
+                    "component": "Button",
+                    "id": "b30",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b30-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b28",
+                      "b29",
+                      "b30"
+                    ],
+                    "component": "Row",
+                    "id": "r31"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t32",
+                    "text": "王磊"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t33",
+                    "text": "常用说法 · 依据 2 条 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 29,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b34-text",
+                    "component": "Button",
+                    "id": "b34",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b34-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 29,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b35-text",
+                    "component": "Button",
+                    "id": "b35",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b35-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "29"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b36-text",
+                    "component": "Button",
+                    "id": "b36",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b36-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b34",
+                      "b35",
+                      "b36"
+                    ],
+                    "component": "Row",
+                    "id": "r37"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t38",
+                    "text": "学校：某大学计算机系"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t39",
+                    "text": "关于你 · 依据 2 条 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 25,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b40-text",
+                    "component": "Button",
+                    "id": "b40",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b40-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 25,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b41-text",
+                    "component": "Button",
+                    "id": "b41",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b41-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "25"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b42-text",
+                    "component": "Button",
+                    "id": "b42",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b42-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b40",
+                      "b41",
+                      "b42"
+                    ],
+                    "component": "Row",
+                    "id": "r43"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t44",
+                    "text": "住在北京"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t45",
+                    "text": "关于你 · 依据 3 条 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 23,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b46-text",
+                    "component": "Button",
+                    "id": "b46",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b46-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 23,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b47-text",
+                    "component": "Button",
+                    "id": "b47",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b47-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "23"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b48-text",
+                    "component": "Button",
+                    "id": "b48",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b48-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b46",
+                      "b47",
+                      "b48"
+                    ],
+                    "component": "Row",
+                    "id": "r49"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t50",
+                    "text": "在读研究生，导师是王老师"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t51",
+                    "text": "关于你 · 依据 2 条 · 11月4日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 24,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b52-text",
+                    "component": "Button",
+                    "id": "b52",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b52-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 24,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b53-text",
+                    "component": "Button",
+                    "id": "b53",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b53-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "24"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b54-text",
+                    "component": "Button",
+                    "id": "b54",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b54-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b52",
+                      "b53",
+                      "b54"
+                    ],
+                    "component": "Row",
+                    "id": "r55"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t56",
+                    "text": "隐私计算"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t57",
+                    "text": "关注的话题 · 依据 1 条 · 10月25日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 21,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b58-text",
+                    "component": "Button",
+                    "id": "b58",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b58-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 21,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b59-text",
+                    "component": "Button",
+                    "id": "b59",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b59-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "21"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b60-text",
+                    "component": "Button",
+                    "id": "b60",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b60-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b58",
+                      "b59",
+                      "b60"
+                    ],
+                    "component": "Row",
+                    "id": "r61"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t62",
+                    "text": "量子计算"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t63",
+                    "text": "关注的话题 · 依据 1 条 · 10月24日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 20,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b64-text",
+                    "component": "Button",
+                    "id": "b64",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b64-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 20,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b65-text",
+                    "component": "Button",
+                    "id": "b65",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b65-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "20"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b66-text",
+                    "component": "Button",
+                    "id": "b66",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b66-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b64",
+                      "b65",
+                      "b66"
+                    ],
+                    "component": "Row",
+                    "id": "r67"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t68",
+                    "text": "嵌入式"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t69",
+                    "text": "关注的话题 · 依据 1 条 · 10月23日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 19,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b70-text",
+                    "component": "Button",
+                    "id": "b70",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b70-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 19,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b71-text",
+                    "component": "Button",
+                    "id": "b71",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b71-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "19"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b72-text",
+                    "component": "Button",
+                    "id": "b72",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b72-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b70",
+                      "b71",
+                      "b72"
+                    ],
+                    "component": "Row",
+                    "id": "r73"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t74",
+                    "text": "图形学"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t75",
+                    "text": "关注的话题 · 依据 1 条 · 10月22日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 18,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b76-text",
+                    "component": "Button",
+                    "id": "b76",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b76-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 18,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b77-text",
+                    "component": "Button",
+                    "id": "b77",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b77-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "18"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b78-text",
+                    "component": "Button",
+                    "id": "b78",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b78-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b76",
+                      "b77",
+                      "b78"
+                    ],
+                    "component": "Row",
+                    "id": "r79"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t80",
+                    "text": "知识图谱"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t81",
+                    "text": "关注的话题 · 依据 1 条 · 10月21日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 17,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b82-text",
+                    "component": "Button",
+                    "id": "b82",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b82-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 17,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b83-text",
+                    "component": "Button",
+                    "id": "b83",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b83-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "17"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b84-text",
+                    "component": "Button",
+                    "id": "b84",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b84-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b82",
+                      "b83",
+                      "b84"
+                    ],
+                    "component": "Row",
+                    "id": "r85"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t86",
+                    "text": "强化学习"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t87",
+                    "text": "关注的话题 · 依据 1 条 · 10月20日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 16,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b88-text",
+                    "component": "Button",
+                    "id": "b88",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b88-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 16,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b89-text",
+                    "component": "Button",
+                    "id": "b89",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b89-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "16"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b90-text",
+                    "component": "Button",
+                    "id": "b90",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b90-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b88",
+                      "b89",
+                      "b90"
+                    ],
+                    "component": "Row",
+                    "id": "r91"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t92",
+                    "text": "推荐系统"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t93",
+                    "text": "关注的话题 · 依据 1 条 · 10月19日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 15,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b94-text",
+                    "component": "Button",
+                    "id": "b94",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b94-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 15,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b95-text",
+                    "component": "Button",
+                    "id": "b95",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b95-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "15"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b96-text",
+                    "component": "Button",
+                    "id": "b96",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b96-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b94",
+                      "b95",
+                      "b96"
+                    ],
+                    "component": "Row",
+                    "id": "r97"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t98",
+                    "text": "语音识别"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t99",
+                    "text": "关注的话题 · 依据 1 条 · 10月18日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 14,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b100-text",
+                    "component": "Button",
+                    "id": "b100",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b100-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 14,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b101-text",
+                    "component": "Button",
+                    "id": "b101",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b101-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "14"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b102-text",
+                    "component": "Button",
+                    "id": "b102",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b102-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b100",
+                      "b101",
+                      "b102"
+                    ],
+                    "component": "Row",
+                    "id": "r103"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t104",
+                    "text": "第 1 / 2 页",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "p": "2"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b105-text",
+                    "component": "Button",
+                    "id": "b105"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b105-text",
+                    "text": "下一页"
+                  },
+                  {
+                    "children": [
+                      "b105"
+                    ],
+                    "component": "Row",
+                    "id": "r106"
+                  }
+                ],
+                "surfaceId": "kept"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateDataModel": {
+                "path": "/",
+                "surfaceId": "kept",
+                "value": {
+                  "checks": {
+                    "sure": false
+                  },
+                  "fields": {
+                    "q": ""
+                  }
+                }
+              },
+              "version": "v0.9"
+            }
+          ],
+          "uri": "page/kept"
+        }
+      ],
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 9,
+    "jsonrpc": "2.0",
+    "method": "resources/read",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "uri": "page/kept"
+    }
+  }
+}

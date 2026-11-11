@@ -27,7 +27,7 @@ import urllib.request
 import webbrowser
 
 from . import __version__
-from .memory import CATCH_ALL, KEEPER, KIND_NAMES as KINDS, NOTE_KINDS, STATUSES, TOOL_NAMES as TOOLS, TooNew, WholeMemory, default_path
+from .memory import CATCH_ALL, KEEPER, KIND_NAMES as KINDS, NOTE_KINDS, STATUSES, TOOL_NAMES as TOOLS, TooNew, WholeMemory, default_path, fact_head, same_family
 from .sensitive import SENSITIVE_KINDS, never_kept, sensitive_kinds
 
 IDLE = 600                     # seconds without a request (no tab open any more) before the server leaves
@@ -41,7 +41,11 @@ RECENT_DAYS = 30               # how far back 最近记下的 goes (ADR 0011)
 TOPICS = {"ime-commit": "打的字", "ime-correction": "改选和删改", "ime-forget": "忘掉候选", "sent-mail": "发出的邮件",
           "received-mail": "收到的邮件", "mail-read": "阅读", "digest-feedback": "精选里的反馈", "digest-open": "精选里打开的",
           "override": "改过的建议", "own-site": "网站文章", "own-label": "邮箱标签", "mail-cleared": "清掉的邮件",
-          "note-decision": "确认、否定、修改", "note-later": "以后再说", "ask-answer": "回答的问题", "ask-dismissed": "不用再问的"}
+          "note-decision": "确认、否定、修改", "note-later": "以后再说", "ask-answer": "回答的问题", "ask-dismissed": "不用再问的",
+          "mail-override": "改过的处理", "mail-acted": "亲手处理的邮件", "mail-auto": "自动处理的邮件",
+          "mail-undo-auto": "撤回的自动处理", "scan-cleaned": "扫描后清掉的", "scan-ignored": "扫描里忽略的",
+          "scan-auto-cleaned": "扫描自动清掉的", "scan-malware": "报毒的处理", "scan-autoclean": "自动清理的开关",
+          "mail-contact": "写信给谁"}
 SAID = {("user", "statement"): "你说的", ("user", "activity"): "你做的", ("user", "receipt"): "你处理的",
         ("third_party", "statement"): "别人说的", ("system", "statement"): "系统记的"}
 HEADERS = {
@@ -158,7 +162,7 @@ def app(path: str | None = None, open_url=webbrowser.open, alert=_alert, note: i
 def _at(note: int | None = None, view: str | None = None) -> str:
     if note:
         return f"#note={int(note)}"
-    return "#view=recent" if view == "recent" else ""
+    return f"#view={view}" if view in ("recent", "people") else ""
 
 
 # ---- the server ---------------------------------------------------------------------------------------------
@@ -263,7 +267,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             route = {"/api/ping": lambda: {"ok": True}, "/api/summary": self._summary, "/api/grants": self._grants,
                      "/api/overview": self._overview, "/api/records": lambda: self._records(q),
                      "/api/notes": lambda: self._notes(q), "/api/note": lambda: self._note(q),
-                     "/api/recent": lambda: self._recent(q)}.get(url.path)
+                     "/api/recent": lambda: self._recent(q), "/api/people": self._people}.get(url.path)
             if not route:
                 return self._refuse(404)
             self._json(route())
@@ -279,7 +283,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         self._seen(urllib.parse.urlsplit(self.path).path)
         try:
             body = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 65536)) or b"{}")
-            route = {"/api/change": self._change, "/api/forget-tool": self._forget_tool,
+            route = {"/api/change": self._change, "/api/forget-tool": self._forget_tool, "/api/person": self._person,
                      "/api/forget-all": self._forget_all, "/api/grant": self._grant}.get(urllib.parse.urlsplit(self.path).path)
             if not route:
                 return self._refuse(404)
@@ -303,6 +307,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
                 "others": len(self._others()),          # read off others' letters, not seen enough (shown apart)
                 "past": sum((c or {}).get("past", 0) for c in counts.values()),                                        # 以前的事
                 "sources": [{**s, **_labelled(s["tool"])} for s in self.mem.sources()],
+                "people": len(self.mem.entities(kind="person")),                                             # 0.30
                 "asked": 0}                     # no leave to give any more (ADR 0013); kept for older pages
 
     def _recent(self, q: dict) -> dict:
@@ -347,6 +352,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         n["kind_label"] = KINDS.get(n["kind"], n["kind"])
         n["sensitive_labels"] = _sensitive(n)
         n["merged"] = self.mem.merged(n["id"])    # written again in other words, folded in: the user can part them
+        if n["kind"] == "fact":                   # 「这一类都不要」: a family nobody will settle one by one
+            n["family"] = {"name": fact_head(n.get("topic")) or "其他", "count": len(same_family(self.mem, n["id"]))}
         for c in n["cites"]:
             c.update(_labelled(c["tool"]))
             c["sensitive_labels"] = _sensitive(c)
@@ -354,6 +361,16 @@ class _Handler(http.server.BaseHTTPRequestHandler):
             via = data.get("via") if c["tool"] == "luoke-mem" and isinstance(data, dict) else None
             c["via"] = TOOLS.get(via, via) if via else None
         return n
+
+    def _people(self) -> dict:
+        """The people the user's own mail is about (0.30), each with the notes about them, in words."""
+        out = []
+        for e in self.mem.entities(kind="person"):
+            full = self.mem.entity(e["id"]) or {"about": []}
+            e["about"] = [{"id": n["id"], "text": n["text"], "kind_label": KINDS.get(n["kind"], n["kind"]),
+                           "status": n["status"]} for n in full["about"]]
+            out.append(e)
+        return {"people": out}
 
     def _overview(self) -> dict:
         """What the page opens on: the guesses waiting for the user, and that collecting is happening (how much
@@ -405,6 +422,8 @@ class _Handler(http.server.BaseHTTPRequestHandler):
         if op in ("confirm", "reject", "forget"):
             getattr(self.mem, op)(nid)
             return {"ok": True}
+        if op == "reject-family":
+            return {"ok": True, "count": self.mem.reject_family(nid)}
         if op == "revise":
             text = " ".join(str(body.get("text") or "").split())[:200]
             if not text:
@@ -413,6 +432,24 @@ class _Handler(http.server.BaseHTTPRequestHandler):
                 raise ValueError("密码、验证码、密钥、完整卡号和证件号这类不记在记忆里")
             return {"ok": True, "id": self.mem.revise(nid, text, sensitive=sensitive_kinds(text))}
         raise ValueError(f"unknown change: {op}")
+
+    def _person(self, body: dict) -> dict:
+        """What the user says about a person on the page (0.31): rename, merge, split, reject, forget."""
+        op, eid = body.get("op"), int(body["id"])
+        if op == "rename":
+            self.mem.rename_person(eid, str(body.get("name") or ""))
+        elif op == "merge":
+            self.mem.merge_people(eid, int(body["other"]))
+        elif op == "split":
+            alias = body.get("alias") if isinstance(body.get("alias"), dict) else {}
+            return {"ok": True, "id": self.mem.split_person(eid, alias)}
+        elif op == "reject":
+            self.mem.reject_person(eid)
+        elif op == "forget":
+            return {"ok": True, **self.mem.forget_person(eid)}
+        else:
+            raise ValueError(f"unknown change: {op}")
+        return {"ok": True}
 
     def _grant(self, body: dict) -> dict:
         (self.mem.grant if body.get("allow") else self.mem.deny)(body["tool"], body["kind"])

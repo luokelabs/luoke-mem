@@ -1,0 +1,275 @@
+{
+  "reply": {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "result": {
+      "resultType": "complete",
+      "tools": [
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "readOnlyHint": false
+          },
+          "description": "把用户在卡片上的回答交回记忆：choice 是 yes / no / past / revise / later / answer / useful / useless / never / archive（归档）",
+          "inputSchema": {
+            "properties": {
+              "ask": {
+                "type": "integer"
+              },
+              "choice": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ask",
+              "choice"
+            ],
+            "type": "object"
+          },
+          "name": "mem_reply",
+          "title": "交回回答"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "readOnlyHint": false
+          },
+          "description": "op：confirm（对；以前的事是「现在还是」）、reject（不对）、forget（忘掉，要 sure；说过不对的也能忘掉）、revise（改写成 text）、split（把并进别的那条里的 note 拆出来）、reject_family（这一类都不要；family 是页上数的那几条，这一类变了就一条都不动）",
+          "inputSchema": {
+            "properties": {
+              "family": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "note": {
+                "type": "integer"
+              },
+              "op": {
+                "enum": [
+                  "confirm",
+                  "reject",
+                  "forget",
+                  "revise",
+                  "split",
+                  "reject_family"
+                ],
+                "type": "string"
+              },
+              "sure": {
+                "type": "boolean"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "note",
+              "op"
+            ],
+            "type": "object"
+          },
+          "name": "mem_note",
+          "title": "确认、否定、改写、拆出或忘掉一条"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "readOnlyHint": false
+          },
+          "description": "",
+          "inputSchema": {
+            "properties": {
+              "sure": {
+                "type": "boolean"
+              },
+              "tool": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "sure"
+            ],
+            "type": "object"
+          },
+          "name": "mem_forget_tool",
+          "title": "忘掉某个应用写的"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "readOnlyHint": false
+          },
+          "description": "",
+          "inputSchema": {
+            "properties": {
+              "confirm": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "confirm"
+            ],
+            "type": "object"
+          },
+          "name": "mem_forget_all",
+          "title": "清空整份记忆"
+        },
+        {
+          "annotations": {
+            "destructiveHint": true,
+            "readOnlyHint": false
+          },
+          "description": "op：rename（改成 name）、merge（other 那个人并进来）、split（叫法或地址 alias 拆成另一个人）、reject（不是一个人）、forget（忘掉，要 sure）",
+          "inputSchema": {
+            "properties": {
+              "alias": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "op": {
+                "enum": [
+                  "reject",
+                  "forget",
+                  "rename",
+                  "merge",
+                  "split"
+                ],
+                "type": "string"
+              },
+              "other": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "person": {
+                "type": "integer"
+              },
+              "sure": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "person",
+              "op"
+            ],
+            "type": "object"
+          },
+          "name": "mem_person",
+          "title": "改名、并成一个、拆开、不是一个人，或者忘掉这个人"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "readOnlyHint": false
+          },
+          "description": "把记忆想问的事、建议归档（op: archive，不算回答、不会自己再问），或者放回去（op: back）；asks 是编号",
+          "inputSchema": {
+            "properties": {
+              "asks": {
+                "items": {
+                  "type": "integer"
+                },
+                "minItems": 1,
+                "type": "array"
+              },
+              "op": {
+                "enum": [
+                  "archive",
+                  "back"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "op",
+              "asks"
+            ],
+            "type": "object"
+          },
+          "name": "mem_archive",
+          "title": "归档或放回"
+        },
+        {
+          "_meta": {
+            "ai.luoke/where": "mac"
+          },
+          "annotations": {
+            "destructiveHint": false,
+            "readOnlyHint": true
+          },
+          "description": "在 Mac 上打开螺壳记忆的页面；note 是某一条，page 是 recent 时打开最近记下的，people 时打开「人」",
+          "inputSchema": {
+            "properties": {
+              "note": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "name": "mem_open",
+          "title": "打开整份记忆"
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "readOnlyHint": true
+          },
+          "description": "",
+          "inputSchema": {
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "state"
+            ],
+            "type": "object"
+          },
+          "name": "outbox_ack",
+          "title": "记下说过了"
+        }
+      ]
+    }
+  },
+  "request": {
+    "id": 2,
+    "jsonrpc": "2.0",
+    "method": "tools/list",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      }
+    }
+  }
+}

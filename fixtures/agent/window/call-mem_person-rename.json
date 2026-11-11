@@ -1,0 +1,51 @@
+{
+  "reply": {
+    "id": 37,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "改好了：以后就叫「磊哥」。",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 37,
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "_meta": {
+        "ai.luoke/user-action": {
+          "at": "2026-11-06T10:21:00+08:00",
+          "componentId": "b4",
+          "surfaceId": "people"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "arguments": {
+        "name": "磊哥",
+        "op": "rename",
+        "person": 1
+      },
+      "name": "mem_person"
+    }
+  }
+}

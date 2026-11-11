@@ -6,8 +6,10 @@ reach; every request says who asks (`X-Luoke-Accessory: luoke-mem/<version>`) an
 the hub decides the model, the output budget and sampling, and refuses what is too long. Generation always
 streams (SSE). What is sent lives only in memory, here and in the hub.
 
-Forming understanding is background work: when the hub says busy, paused, interrupted (the user came back, on
-battery, ...) it stops at once (`Stop`) and comes back another time; it never waits in place."""
+Forming understanding is background work: when the hub says not now (busy, paused, interrupted when the user
+came back or on battery, not_ready, needs_user: LATER) this raises `Stop` at once, and the run stops and comes back
+another time. One wait only, in learn (WAIT_FOR): busy because the hub rests between background tasks or another holds
+the engine, waited out as the hub says, up to WAIT_LIMIT a run."""
 from __future__ import annotations
 
 import http.client

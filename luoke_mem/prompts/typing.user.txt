@@ -1,0 +1,14 @@
+{{#known}}已经记下的关注的话题（这批里又说到了，就照原样的写法列出来，给出这批的依据）：
+{{known}}
+
+{{/known}}{{#watching}}还在观察的话题（同上：又说到了就照原样列出来，它要靠这些依据攒够天数）：
+{{watching}}
+
+{{/watching}}{{#rejected}}用户说过不对、不要再提的：
+{{rejected}}
+
+{{/rejected}}{{#dismissed}}用户不要的候选（不要当常用说法）：
+{{dismissed}}
+
+{{/dismissed}}用户打的字（按时间，每段一行）：
+{{segments}}

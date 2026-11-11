@@ -10,7 +10,8 @@ answer, before the library's checks (those are tested in tests/test_learn.py):
   hard     a term or interest containing a `never` word (a one-off arrangement, someone else's matter, a candidate
            the user dismissed, a secret): the task passes only with none at all (luoke-core V1 §7, 第 1 层)
   soft     planted terms found, planted interests found, everyday words named as terms
-Results -> bench/results/typing/<label>.json with the set's sha256 (the evidence record); `--out DIR` writes
+Results -> bench/results/typing/<label>.json with the set's sha256 and the prompt's (prompt_sha256: all of the task's files in
+luoke_mem/prompts/) -- the evidence record; `--out DIR` writes
 <DIR>/typing/<label>.json instead. Stdlib only, Python 3.9."""
 from __future__ import annotations
 
@@ -100,6 +101,7 @@ def main() -> int:
     hard = sum(len(i["hard_failures"]) for i in items)
     report = {"task": f"luoke-mem.{learn.TASK}", "label": args.label, "accessory_version": __version__,
               "set": "bench/typing_set.py", "set_sha256": set_hash(S.CASES), "cases": len(items),
+              "prompt_sha256": learn.PROMPT_SHA256, "prompt_files": learn.P["files"],
               "combo": hub.model, "params": params, "machine": {"model": platform.machine(), "system": platform.platform()},
               "date": time.strftime("%Y-%m-%d %H:%M:%S"), "hard_pass": hard == 0,
               "score": {"hard_failures": hard, "term_recall": round(sums[0] / max(1, sums[1]), 3),

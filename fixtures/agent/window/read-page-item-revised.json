@@ -1,0 +1,264 @@
+{
+  "reply": {
+    "id": 22,
+    "jsonrpc": "2.0",
+    "result": {
+      "contents": [
+        {
+          "mimeType": "application/json",
+          "text": [
+            {
+              "createSurface": {
+                "catalogId": "ai.luoke/a2ui/agent/1",
+                "surfaceId": "item"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateComponents": {
+                "components": [
+                  {
+                    "children": [
+                      "h1",
+                      "t2",
+                      "t3",
+                      "r5",
+                      "f-revise",
+                      "r7",
+                      "k-sure",
+                      "r9",
+                      "t10",
+                      "d11",
+                      "t12",
+                      "t13",
+                      "t14",
+                      "r16"
+                    ],
+                    "component": "Column",
+                    "id": "root"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "h1",
+                    "text": "一条理解",
+                    "variant": "h4"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t2",
+                    "text": "本地部署的大模型"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t3",
+                    "text": "关注的话题 · 生效 · 确定 · 你写的 · 11月6日 · 依据 1 条",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 33,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b4-text",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b4-text",
+                    "text": "不对"
+                  },
+                  {
+                    "children": [
+                      "b4"
+                    ],
+                    "component": "Row",
+                    "id": "r5"
+                  },
+                  {
+                    "component": "TextField",
+                    "id": "f-revise",
+                    "label": "改写成（旧的说法留着，标为已被取代）",
+                    "value": {
+                      "path": "/fields/revise"
+                    }
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 33,
+                          "op": "revise",
+                          "text": {
+                            "path": "/fields/revise"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b6-text",
+                    "component": "Button",
+                    "id": "b6",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b6-text",
+                    "text": "按我改的"
+                  },
+                  {
+                    "children": [
+                      "b6"
+                    ],
+                    "component": "Row",
+                    "id": "r7"
+                  },
+                  {
+                    "component": "CheckBox",
+                    "id": "k-sure",
+                    "label": "我知道删了找不回来",
+                    "value": {
+                      "path": "/checks/sure"
+                    }
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 33,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b8-text",
+                    "component": "Button",
+                    "id": "b8",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b8-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "children": [
+                      "b8"
+                    ],
+                    "component": "Row",
+                    "id": "r9"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t10",
+                    "text": "改写前是「本地大模型」",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d11"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t12",
+                    "text": "依据 1 条",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t13",
+                    "text": "改为：本地部署的大模型"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t14",
+                    "text": "你说的 · 螺壳记忆 · 11月6日 10:08",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b15-text",
+                    "component": "Button",
+                    "id": "b15"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b15-text",
+                    "text": "回到「记下的」"
+                  },
+                  {
+                    "children": [
+                      "b15"
+                    ],
+                    "component": "Row",
+                    "id": "r16"
+                  }
+                ],
+                "surfaceId": "item"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateDataModel": {
+                "path": "/",
+                "surfaceId": "item",
+                "value": {
+                  "checks": {
+                    "sure": false
+                  },
+                  "fields": {
+                    "revise": "本地部署的大模型"
+                  }
+                }
+              },
+              "version": "v0.9"
+            }
+          ],
+          "uri": "page/item?id=33"
+        }
+      ],
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 22,
+    "jsonrpc": "2.0",
+    "method": "resources/read",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "uri": "page/item?id=33"
+    }
+  }
+}

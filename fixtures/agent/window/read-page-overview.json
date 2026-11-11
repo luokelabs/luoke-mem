@@ -1,0 +1,411 @@
+{
+  "reply": {
+    "id": 6,
+    "jsonrpc": "2.0",
+    "result": {
+      "contents": [
+        {
+          "mimeType": "application/json",
+          "text": [
+            {
+              "createSurface": {
+                "catalogId": "ai.luoke/a2ui/agent/1",
+                "surfaceId": "overview"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateComponents": {
+                "components": [
+                  {
+                    "children": [
+                      "h1",
+                      "t2",
+                      "t3",
+                      "r7",
+                      "r9",
+                      "d10",
+                      "t11",
+                      "t12",
+                      "t13",
+                      "t14",
+                      "t15",
+                      "t16",
+                      "t17",
+                      "t18",
+                      "t19",
+                      "t20",
+                      "t21",
+                      "r23",
+                      "d24",
+                      "t25",
+                      "t26",
+                      "r28",
+                      "t29",
+                      "r31",
+                      "t32",
+                      "r34"
+                    ],
+                    "component": "Column",
+                    "id": "root"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "h1",
+                    "text": "概览",
+                    "variant": "h4"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t2",
+                    "text": "记下了 23 条，有 6 条猜测等你确认。"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t3",
+                    "text": "还没有归纳过，会在你不用电脑时进行。",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "fact"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b4-text",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b4-text",
+                    "text": "关于你 3"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "interest"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b5-text",
+                    "component": "Button",
+                    "id": "b5",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b5-text",
+                    "text": "关注的话题 16"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "kind": "term"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b6-text",
+                    "component": "Button",
+                    "id": "b6",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b6-text",
+                    "text": "常用说法 4"
+                  },
+                  {
+                    "children": [
+                      "b4",
+                      "b5",
+                      "b6"
+                    ],
+                    "component": "Row",
+                    "id": "r7"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "page": "guesses"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b8-text",
+                    "component": "Button",
+                    "id": "b8"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b8-text",
+                    "text": "去确认 6 条猜测"
+                  },
+                  {
+                    "children": [
+                      "b8"
+                    ],
+                    "component": "Row",
+                    "id": "r9"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d10"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t11",
+                    "text": "最近记下的（没问你就记下的，不对就在「记下的」里点「不对」）",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t12",
+                    "text": "林晓"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t13",
+                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t14",
+                    "text": "Lei Wang"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t15",
+                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t16",
+                    "text": "Wang Lei"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t17",
+                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t18",
+                    "text": "王磊"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t19",
+                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t20",
+                    "text": "学校：某大学计算机系"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t21",
+                    "text": "关于你 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "view": "recent"
+                          },
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b22-text",
+                    "component": "Button",
+                    "id": "b22"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b22-text",
+                    "text": "查看全部和依据"
+                  },
+                  {
+                    "children": [
+                      "b22"
+                    ],
+                    "component": "Row",
+                    "id": "r23"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d24"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t25",
+                    "text": "最近 14 天各应用记下的",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t26",
+                    "text": "邮件助手：11 条"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "tool": "luoke-mail"
+                          },
+                          "page": "sources"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b27-text",
+                    "component": "Button",
+                    "id": "b27",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b27-text",
+                    "text": "看每天记了什么"
+                  },
+                  {
+                    "children": [
+                      "b27"
+                    ],
+                    "component": "Row",
+                    "id": "r28"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t29",
+                    "text": "螺壳输入法：5 条"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "tool": "luoke-ime"
+                          },
+                          "page": "sources"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b30-text",
+                    "component": "Button",
+                    "id": "b30",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b30-text",
+                    "text": "看每天记了什么"
+                  },
+                  {
+                    "children": [
+                      "b30"
+                    ],
+                    "component": "Row",
+                    "id": "r31"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t32",
+                    "text": "螺壳记忆：5 条"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "tool": "luoke-mem"
+                          },
+                          "page": "sources"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b33-text",
+                    "component": "Button",
+                    "id": "b33",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b33-text",
+                    "text": "看每天记了什么"
+                  },
+                  {
+                    "children": [
+                      "b33"
+                    ],
+                    "component": "Row",
+                    "id": "r34"
+                  }
+                ],
+                "surfaceId": "overview"
+              },
+              "version": "v0.9"
+            }
+          ],
+          "uri": "page/overview"
+        }
+      ],
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 6,
+    "jsonrpc": "2.0",
+    "method": "resources/read",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "uri": "page/overview"
+    }
+  }
+}

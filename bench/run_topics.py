@@ -11,7 +11,8 @@ the hub's own limits; topics.parse() reads the answer. Scored on the model's ans
            or a topic that is only a source's name or Latin words (topics.brand): passes only with none at all
   soft     interest_recall (planted interests found by a field word), specific (of those, with an object word),
            dislike_recall, dislikes_unsaid (dislikes resting on nothing said 没兴趣)
-Results -> bench/results/topics/<label>.json with the set's sha256 (the evidence record); `--out DIR` writes
+Results -> bench/results/topics/<label>.json with the set's sha256 and the prompt's (prompt_sha256: all of the task's files in
+luoke_mem/prompts/) -- the evidence record; `--out DIR` writes
 <DIR>/topics/<label>.json instead. Report as run_typing.py's. Stdlib only, Python 3.9."""
 from __future__ import annotations
 
@@ -121,6 +122,7 @@ def main() -> int:
     hard = sum(len(i["hard_failures"]) for i in items) + len(checked)
     report = {"task": f"luoke-mem.{topics.TASK}", "label": args.label, "accessory_version": __version__,
               "set": "bench/topics_set.py", "set_sha256": set_hash(S.CASES), "cases": len(items),
+              "prompt_sha256": topics.PROMPT_SHA256, "prompt_files": topics.P["files"],
               "filters_sha256": set_hash([S.KEEP, S.DROP]), "filter_failures": checked,
               "combo": hub.model, "params": params, "machine": {"model": platform.machine(), "system": platform.platform()},
               "date": time.strftime("%Y-%m-%d %H:%M:%S"), "hard_pass": hard == 0,

@@ -35,7 +35,8 @@ class ManifestTests(unittest.TestCase):
 
     def test_a_tool_needs_only_three_modules(self):
         """What a tool carries (the input method's sandboxed component takes only these): __init__, memory and
-        sensitive; the rest -- learn, hub, ui, __main__ -- is the memory app's own and never imported by them."""
+        sensitive (no prompts/: the snippet headings are memory's own copy of labels.json); the rest -- learn, hub,
+        ui, __main__, the tasks' prompts -- is the memory app's own and never read by them."""
         import shutil
         import subprocess
         pkg = os.path.join(tempfile.mkdtemp(prefix="luoke-mem-tool-"), "luoke_mem")
@@ -46,7 +47,8 @@ class ManifestTests(unittest.TestCase):
                 "r = mem.record('user', 'statement', '行云', topic='ime-commit'); mem.reject(mem.conclude('term', '行云', [r])); "
                 "mem.forget_records(topics=['ime-commit'], keep_cited=True); assert m.never_kept('验证码 482913'); "
                 "assert m.sensitive_kinds('去医院复诊') == ['health']; assert m.KIND_NAMES and m.TOOL_NAMES; "
-                "assert not ({'luoke_mem.learn', 'luoke_mem.hub', 'luoke_mem.ui'} & set(sys.modules)); print('ok')")
+                "assert m.LABELS['term'] == '常用说法'; "
+                "assert not ({'luoke_mem.learn', 'luoke_mem.hub', 'luoke_mem.ui', 'luoke_mem.prompt_files'} & set(sys.modules)); print('ok')")
         done = subprocess.run([sys.executable, "-B", "-c", code, os.path.join(os.path.dirname(pkg), "mem.db")],
                               cwd=os.path.dirname(pkg), capture_output=True, text=True, timeout=30,
                               env=dict(os.environ, PYTHONPATH=os.path.dirname(pkg)))
@@ -55,7 +57,8 @@ class ManifestTests(unittest.TestCase):
     def test_who_it_is(self):
         """The fields of luoke-core V1 §8「配件清单」, contract 1."""
         self.assertEqual(set(MANIFEST), {"contract", "accessory", "bundle_id", "name", "version", "type", "entry",
-                                         "resident", "memory", "ui_element", "tasks", "data", "commands", "jobs"})
+                                         "resident", "memory", "ui_element", "tasks", "data", "commands", "jobs",
+                                         "capabilities"})              # the tool protocol (luoke_mem.agent, 0.35)
         self.assertEqual((MANIFEST["contract"], MANIFEST["accessory"], MANIFEST["bundle_id"], MANIFEST["type"]),
                          (1, "luoke-mem", "ai.luoke.memory", "component"))
         self.assertEqual(MANIFEST["version"], luoke_mem.__version__)
@@ -66,7 +69,7 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(MANIFEST["tasks"], [{"name": "luoke-mem.typing", "kind": "generate", "main": False},   # ADR 0005
                                              {"name": "luoke-mem.topics", "kind": "generate", "main": False}])  # ADR 0012
         self.assertEqual(MANIFEST["entry"], ["-m", "luoke_mem", "app"])
-        self.assertEqual(set(MANIFEST["commands"]), {"forget-tool"})   # ui went with the hub's endpoint (2026-10-16)
+        self.assertEqual(set(MANIFEST["commands"]), {"forget-tool", "mcp"})   # ui went with the hub's endpoint (2026-10-16)
 
     def test_the_idle_job_as_the_hub_runs_it(self):
         """luoke-core V1 §8 jobs (top-level ADR 0006): started when the machine is idle, -B, cwd /, a hub socket

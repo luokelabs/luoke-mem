@@ -330,7 +330,8 @@ class MemoryTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 Memory(path)
             os.remove(p)
-        self.assertEqual((open(target).read(), stat.S_IMODE(os.stat(target).st_mode)), ("export PATH=x\n", 0o644))
+        with open(target) as f:
+            self.assertEqual((f.read(), stat.S_IMODE(os.stat(target).st_mode)), ("export PATH=x\n", 0o644))
         link = os.path.join(folder, "link")
         os.symlink(target, link)
         M._private(link, 0o600)                                           # never the mode of what it points at
@@ -1020,12 +1021,16 @@ class MemoryTests(unittest.TestCase):
         c = self.mem._note("fact", "李四在上海", "inferred", "active", [sent()], topic="客户:李四")
         d = self.mem._note("fact", "某银行的信用卡", "inferred", "proposed", [letter()], topic="账户:某银行")
         e = self.mem._note("fact", "某银行的手机银行", "inferred", "proposed", [letter()], topic="服务:某银行")
+        f = self.mem._note("fact", "王五是供应商", "inferred", "proposed", [letter()], topic="供应商:王五")
+        g = self.mem._note("fact", "王五在杭州", "inferred", "proposed", [letter()], topic="供应商:王五")
         with self.mem._lock, self.mem.db:
             self.mem.db.execute("UPDATE notes SET status='superseded', superseded_by=? WHERE id=?", (b, c))
             self.mem.db.execute("UPDATE notes SET status='superseded', superseded_by=? WHERE id=?", (d, e))
+            self.mem.db.execute("UPDATE notes SET status='superseded', superseded_by=? WHERE id=?", (f, g))
         with WholeMemory(self.mem.path) as whole:
-            self.assertEqual(whole.unfold_people(), [c])
+            self.assertEqual(whole.unfold_people(), [c, g])
             self.assertEqual((whole.note(c)["status"], whole.note(e)["status"]), ("proposed", "superseded"))   # one mail: a guess, by the table
+            self.assertEqual(whole.note(g)["status"], "proposed")    # one letter from others: a guess too, as propose has it
 
 
     def test_the_command_line_for_the_installer(self):
@@ -1056,8 +1061,8 @@ class MemoryTests(unittest.TestCase):
         self.assertFalse(os.path.exists(missing))                       # looking does not create it
 
     def test_the_command_line_writes_for_a_tool_without_python(self):
-        """luoke-mem#7: the audit (Swift) writes records through `record`, JSON Lines in, a line out for each; one bad
-        line stops nothing; credentials masked, sensitive context marked here; 螺壳体检 is not health; and forgotten by
+        """luoke-mem#7: the scan (Swift, once the audit) writes records through `record`, JSON Lines in, a line out for each; one bad
+        line stops nothing; credentials masked, sensitive context marked here; 螺壳体检 (its old name) is still not health; and forgotten by
         source like any tool."""
         import io
         import json as _json
@@ -1075,32 +1080,87 @@ class MemoryTests(unittest.TestCase):
             return code, [_json.loads(x) for x in out.getvalue().splitlines()]
 
         line = lambda **r: _json.dumps(r, ensure_ascii=False) + "\n"   # noqa: E731
-        code, out = run([line(speaker="user", kind="receipt", text="螺壳体检：清了 pip、npm 的缓存，1.2 GB", topic="audit-cleaned",
+        code, out = run([line(speaker="user", kind="receipt", text="螺壳扫描：清了 pip、npm 的缓存，1.2 GB", topic="scan-cleaned",
                               ref="p-1", happened_at="2026-10-27 10:00:00",
                               data={"category": "cache", "rule": "cache.rebuildable.pip", "items": 2, "bytes": 1288490188}),
                          "\n",
                          line(speaker="user", kind="receipt", text="把「体检报告.pdf」（Win.Test.EICAR）移到了废纸篓，密码是 Lk-2026-qwe",
-                              topic="audit-malware", data={"file_name": "体检报告.pdf", "action": "trash"}),
+                              topic="scan-malware", data={"file_name": "体检报告.pdf", "action": "trash"}),
                          "not json\n",
                          line(speaker="nobody", kind="receipt", text="x"),
-                         line(speaker="system", kind="activity", text="自动清了 Xcode 的缓存", topic="audit-auto-cleaned",
-                              data={"bytes": 1, "by": "rule"})], "--tool", "luoke-audit")
+                         line(speaker="system", kind="activity", text="自动清了 Xcode 的缓存", topic="scan-auto-cleaned",
+                              data={"bytes": 1, "by": "rule"})], "--tool", "luoke-scan")
         self.assertEqual(code, 1)
         self.assertEqual([("id" in o, "error" in o) for o in out], [(True, False), (True, False), (False, True), (False, True), (True, False)])
-        recs = {r["topic"]: r for r in self.mem.records(tool="luoke-audit")}
-        self.assertEqual(sorted(recs), ["audit-auto-cleaned", "audit-cleaned", "audit-malware"])
+        recs = {r["topic"]: r for r in self.mem.records(tool="luoke-scan")}
+        self.assertEqual(sorted(recs), ["scan-auto-cleaned", "scan-cleaned", "scan-malware"])
         self.assertEqual(sensitive_kinds("螺壳体检：清了缓存"), [])
         self.assertEqual(sensitive_kinds("体检报告"), ["health"])
-        self.assertIn("〔密码〕", recs["audit-malware"]["text"])
-        self.assertNotIn("Lk-2026", recs["audit-malware"]["text"])
-        self.assertEqual(TOOL_NAMES["luoke-audit"], "螺壳体检")
+        self.assertIn("〔密码〕", recs["scan-malware"]["text"])
+        self.assertNotIn("Lk-2026", recs["scan-malware"]["text"])
+        self.assertEqual(TOOL_NAMES["luoke-scan"], "螺壳扫描")
+        self.assertNotIn("luoke-audit", TOOL_NAMES)
         self.assertEqual(run([], "--tool", "luoke-mem")[0], 2)                # never in the memory's own name
         out = io.StringIO()
         with redirect_stdout(out):
-            self.assertEqual(cli(["--path", self.mem.path, "forget-tool", "luoke-audit"]), 0)
+            self.assertEqual(cli(["--path", self.mem.path, "forget-tool", "luoke-scan"]), 0)
         self.assertEqual(_json.loads(out.getvalue())["records"], 3)
-        self.assertEqual(self.mem.records(tool="luoke-audit"), [])
+        self.assertEqual(self.mem.records(tool="luoke-scan"), [])
 
+
+    def test_a_time_nobody_can_read_is_refused_when_written(self):
+        """One record dated "yesterday" kept the whole memory from opening: the time is checked when written, as redate
+        always did; a topic or ref that is not text is refused too, and in `record` one such line stops nothing."""
+        import io
+        import json as _json
+        from contextlib import redirect_stderr, redirect_stdout
+        for at in ("2026", "2026-10", "2026-10-27", "2026-10-27 10:00", "2026-10-27T10:00:00Z"):
+            self.assertTrue(self.mem.record("user", "statement", "x", happened_at=at))
+        for at in ("yesterday", "2026-13-01", "10/27/2026", 20261027, "202", "2026-1", "2026-12-3", "2026-10-27 10"):
+            with self.assertRaises(ValueError):
+                self.mem.record("user", "statement", "x", happened_at=at)
+        rid = self.mem.record("user", "statement", "x")
+        with self.assertRaises(ValueError):
+            self.mem.redate(rid, "2026-02-30")
+        with self.assertRaises(ValueError):
+            self.mem.record("user", "statement", "x", topic=["a"])
+        WholeMemory(self.mem.path).close()                                    # it opens
+        out, stdin = io.StringIO(), sys.stdin
+        sys.stdin = io.StringIO('{"speaker": "user", "kind": "receipt", "text": "a", "topic": ["x"]}\n'
+                                '{"speaker": "user", "kind": "receipt", "text": "b", "happened_at": "yesterday"}\n'
+                                '{"speaker": "user", "kind": "receipt", "text": "c"}\n')
+        try:
+            with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                code = cli(["--path", self.mem.path, "record", "--tool", "luoke-scan"])
+        finally:
+            sys.stdin = stdin
+        self.assertEqual(code, 1)
+        self.assertEqual(["id" in _json.loads(x) for x in out.getvalue().splitlines()], [False, False, True])
+
+    def test_a_time_with_only_the_year_is_read_as_its_first_day(self):
+        """A record dated "2026" was taken but could not be read: a fact in effect citing it kept the whole memory
+        from opening. Every reader takes a short time from the start of its year or month, and one written before
+        times were checked, which nobody can read, is no day."""
+        r1, r2, r3, r4 = (self.mem.record("user", "statement", "我在杭州工作", topic="sent-mail", happened_at=at)
+                          for at in ("2026-10-01 10:00:00", "2026-10-20 10:00:00", "2026", "2026-10-21"))
+        self.mem.db.execute("UPDATE records SET happened_at='yesterday' WHERE id=?", (r4,))
+        self.mem.db.commit()
+        whole = WholeMemory(self.mem.path)
+        nid = whole.conclude("fact", "在杭州工作", [r1, r2], why="寄出的邮件里说过")
+        self.assertEqual(whole.note(nid)["status"], "active")
+        whole.conclude("fact", "在杭州工作", [r1, r2, r3, r4], why="寄出的邮件里说过")
+        whole.close()
+        whole = WholeMemory(self.mem.path)                                    # it opens, and the fact holds
+        self.assertEqual(whole.note(nid)["status"], "active")
+        whole.close()
+        self.assertEqual([M._day(at) for at in ("2026", "2026-10", "2026-10-27T10:00:00Z", "yesterday", None)],
+                         ["2026-01-01", "2026-10-01", "2026-10-27", "", ""])
+        self.assertEqual(M._days("2026", "2026-01-02"), 1)
+
+    def test_a_full_width_colon_is_the_same_family(self):
+        from luoke_mem.memory import fact_head, family
+        self.assertEqual(family("fact", "机构：Apple", None, False), family("fact", "机构:招商银行", None, False))
+        self.assertEqual((fact_head("机构：Apple"), fact_head("职位"), fact_head(None)), ("机构", "职位", ""))
 
 if __name__ == "__main__":
     unittest.main()

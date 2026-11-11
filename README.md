@@ -20,7 +20,7 @@
 
 ## 现状
 
-封闭测试中。beta1 用的是 0.25.8（`beta` 分支）；`main` 上是 0.26.2。
+封闭测试中。beta1 用的是 0.25.8（`beta` 分支）；`main` 上是 0.36.0。
 
 记忆随螺壳安装，要求和螺壳一样：Apple 芯片的 Mac、macOS 26.2 以上、内存 16 GB 起（见顶层 [README](https://github.com/luokelabs/luoke#下载和反馈)）。记忆本身不需要模型；从打字和邮件里归纳理解要用螺壳的模型，没有螺壳时只是不归纳，读写照常。
 
@@ -86,6 +86,6 @@ echo '{"speaker":"user","kind":"statement","text":"…","topic":"demo"}' | pytho
 
 ## 许可、安全、贡献
 
-- 许可：[MIT](LICENSE)，© 2026 螺壳实验室 Luoke Labs
+- 许可：[Apache-2.0](LICENSE)，© 2026 螺壳实验室 Luoke Labs；名称、图标和品牌素材不随许可授予，见 [NOTICE](NOTICE)。0.27.3 及以前发出的版本仍按 MIT
 - 安全问题：见 [SECURITY.md](SECURITY.md)
 - 参与：见 [CONTRIBUTING.md](CONTRIBUTING.md)

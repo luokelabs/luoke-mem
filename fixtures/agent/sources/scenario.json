@@ -1,0 +1,105 @@
+{
+  "id": "sources",
+  "normalised": {
+    "resources/read": "contents[0].text 解开成了 JSON 值；线上是 JSON 文字"
+  },
+  "produced": {
+    "features": [],
+    "mcp": "python3 -m luoke_mem --path <假记忆> mcp --clock <那一步的时钟>：一个请求一个进程",
+    "seed": [
+      "邮件助手记了三封发出的邮件，螺壳输入法两段打字，螺壳扫描一次清理；用户自己写了一条「在读研究生」"
+    ],
+    "tz": "Asia/Shanghai",
+    "user_action_at": "点按时的 at 是那一步的时钟，按 Asia/Shanghai 写"
+  },
+  "situation": "邮件助手、输入法、扫描都往记忆里写过东西。用户在「各应用写的」页上忘掉扫描写的，又想清空整份记忆但输错了字。",
+  "steps": [
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "server/discover",
+      "file": "server-discover.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "列工具（agent 认 readOnlyHint）",
+      "file": "tools-list.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "列资源",
+      "file": "resources-list.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读 outbox（每分钟一次）",
+      "file": "read-outbox.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读概览（侧栏的计数和一句话）",
+      "file": "read-summary.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「overview」",
+      "file": "read-page-overview.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「asks」",
+      "file": "read-page-asks.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「guesses」",
+      "file": "read-page-guesses.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「kept」",
+      "file": "read-page-kept.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「people」",
+      "file": "read-page-people.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「sources」",
+      "file": "read-page-sources.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「item」",
+      "file": "read-page-item.json"
+    },
+    {
+      "clock": "2026-11-06T10:05:00",
+      "do": "没勾「我知道删了找不回来」就点「忘掉螺壳扫描写的」：不删",
+      "file": "call-mem_forget_tool-unsure.json"
+    },
+    {
+      "clock": "2026-11-06T10:06:00",
+      "do": "勾上再点",
+      "file": "call-mem_forget_tool.json"
+    },
+    {
+      "clock": "2026-11-06T10:06:00",
+      "do": "窗口重新读「各应用写的」",
+      "file": "read-page-sources-after-forget.json"
+    },
+    {
+      "clock": "2026-11-06T10:06:00",
+      "do": "概览页",
+      "file": "read-page-overview-after-forget.json"
+    },
+    {
+      "clock": "2026-11-06T10:07:00",
+      "do": "输入框里写的不是「清空」就点：不删",
+      "file": "call-mem_forget_all-wrong-word.json"
+    }
+  ],
+  "title": "几个应用写过记忆",
+  "window": "「各应用写的」：三个应用各一行和「忘掉…写的」按钮，上面一个「我知道删了找不回来」的勾选框；底下清空整份记忆的输入框和按钮。忘掉扫描以后它那一行没了。"
+}

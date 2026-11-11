@@ -1,0 +1,770 @@
+{
+  "reply": {
+    "id": 44,
+    "jsonrpc": "2.0",
+    "result": {
+      "contents": [
+        {
+          "mimeType": "application/json",
+          "text": [
+            {
+              "createSurface": {
+                "catalogId": "ai.luoke/a2ui/agent/1",
+                "surfaceId": "people"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateComponents": {
+                "components": [
+                  {
+                    "children": [
+                      "h1",
+                      "t2",
+                      "t3",
+                      "f-name",
+                      "r5",
+                      "d6",
+                      "t7",
+                      "k-apart",
+                      "t8",
+                      "r10",
+                      "t11",
+                      "r13",
+                      "t14",
+                      "r16",
+                      "t17",
+                      "r19",
+                      "d20",
+                      "c-other",
+                      "r22",
+                      "d23",
+                      "t24",
+                      "t25",
+                      "t26",
+                      "r28",
+                      "t29",
+                      "t30",
+                      "r32",
+                      "t33",
+                      "t34",
+                      "r36",
+                      "t37",
+                      "t38",
+                      "r40",
+                      "t41",
+                      "t42",
+                      "r44",
+                      "t45",
+                      "t46",
+                      "r48",
+                      "t49",
+                      "t50",
+                      "r52",
+                      "d53",
+                      "k-sure",
+                      "r57"
+                    ],
+                    "component": "Column",
+                    "id": "root"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "h1",
+                    "text": "人",
+                    "variant": "h4"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t2",
+                    "text": "磊哥"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t3",
+                    "text": "同事、合作方 · 也叫 王磊、wanglei@corp.example、Wang Lei、Lei Wang · 最近一次 2026年10月，2 个月共 15 封",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "TextField",
+                    "id": "f-name",
+                    "label": "改名（以后就用这个名字，也给语音输入当热词）",
+                    "value": {
+                      "path": "/fields/name"
+                    }
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "name": {
+                            "path": "/fields/name"
+                          },
+                          "op": "rename",
+                          "person": 1
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b4-text",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b4-text",
+                    "text": "改名"
+                  },
+                  {
+                    "children": [
+                      "b4"
+                    ],
+                    "component": "Row",
+                    "id": "r5"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d6"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t7",
+                    "text": "叫法和邮箱地址：不是这个人的，先勾上「确定不是同一个人」，再点它后面的「不是这个人」拆出去，成为另一个人；和它一起来的那几条也跟过去。",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "CheckBox",
+                    "id": "k-apart",
+                    "label": "确定不是同一个人",
+                    "value": {
+                      "path": "/checks/apart"
+                    }
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t8",
+                    "text": "王磊"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "alias": "王磊",
+                          "op": "split",
+                          "person": 1,
+                          "sure": {
+                            "path": "/checks/apart"
+                          }
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b9-text",
+                    "component": "Button",
+                    "id": "b9",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b9-text",
+                    "text": "不是这个人"
+                  },
+                  {
+                    "children": [
+                      "b9"
+                    ],
+                    "component": "Row",
+                    "id": "r10"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t11",
+                    "text": "wanglei@corp.example"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "alias": "wanglei@corp.example",
+                          "op": "split",
+                          "person": 1,
+                          "sure": {
+                            "path": "/checks/apart"
+                          }
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b12-text",
+                    "component": "Button",
+                    "id": "b12",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b12-text",
+                    "text": "不是这个人"
+                  },
+                  {
+                    "children": [
+                      "b12"
+                    ],
+                    "component": "Row",
+                    "id": "r13"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t14",
+                    "text": "Wang Lei"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "alias": "Wang Lei",
+                          "op": "split",
+                          "person": 1,
+                          "sure": {
+                            "path": "/checks/apart"
+                          }
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b15-text",
+                    "component": "Button",
+                    "id": "b15",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b15-text",
+                    "text": "不是这个人"
+                  },
+                  {
+                    "children": [
+                      "b15"
+                    ],
+                    "component": "Row",
+                    "id": "r16"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t17",
+                    "text": "Lei Wang"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "alias": "Lei Wang",
+                          "op": "split",
+                          "person": 1,
+                          "sure": {
+                            "path": "/checks/apart"
+                          }
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b18-text",
+                    "component": "Button",
+                    "id": "b18",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b18-text",
+                    "text": "不是这个人"
+                  },
+                  {
+                    "children": [
+                      "b18"
+                    ],
+                    "component": "Row",
+                    "id": "r19"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d20"
+                  },
+                  {
+                    "component": "ChoicePicker",
+                    "id": "c-other",
+                    "label": "和谁是同一个人（并进来以后，那个人的叫法、地址和关于他的都归到「磊哥」）",
+                    "options": [
+                      {
+                        "label": "选一个人",
+                        "value": ""
+                      },
+                      {
+                        "label": "林晓（也叫 linxiao@corp.example）",
+                        "value": "3"
+                      }
+                    ],
+                    "value": {
+                      "path": "/choices/other"
+                    }
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "op": "merge",
+                          "other": {
+                            "path": "/choices/other"
+                          },
+                          "person": 1
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b21-text",
+                    "component": "Button",
+                    "id": "b21",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b21-text",
+                    "text": "并成一个"
+                  },
+                  {
+                    "children": [
+                      "b21"
+                    ],
+                    "component": "Row",
+                    "id": "r22"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d23"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t24",
+                    "text": "关于这个人的 7 条",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t25",
+                    "text": "磊哥"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t26",
+                    "text": "常用说法 · 生效",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "34"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b27-text",
+                    "component": "Button",
+                    "id": "b27",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b27-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b27"
+                    ],
+                    "component": "Row",
+                    "id": "r28"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t29",
+                    "text": "林晓"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t30",
+                    "text": "常用说法 · 生效",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "32"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b31-text",
+                    "component": "Button",
+                    "id": "b31",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b31-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b31"
+                    ],
+                    "component": "Row",
+                    "id": "r32"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t33",
+                    "text": "Lei Wang"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t34",
+                    "text": "常用说法 · 生效",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "31"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b35-text",
+                    "component": "Button",
+                    "id": "b35",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b35-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b35"
+                    ],
+                    "component": "Row",
+                    "id": "r36"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t37",
+                    "text": "Wang Lei"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t38",
+                    "text": "常用说法 · 生效",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "30"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b39-text",
+                    "component": "Button",
+                    "id": "b39",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b39-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b39"
+                    ],
+                    "component": "Row",
+                    "id": "r40"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t41",
+                    "text": "王磊"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t42",
+                    "text": "常用说法 · 生效",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "29"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b43-text",
+                    "component": "Button",
+                    "id": "b43",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b43-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b43"
+                    ],
+                    "component": "Row",
+                    "id": "r44"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t45",
+                    "text": "合作方：Wang Lei（wanglei@corp.example）"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t46",
+                    "text": "关于你 · 猜测",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "27"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b47-text",
+                    "component": "Button",
+                    "id": "b47",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b47-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b47"
+                    ],
+                    "component": "Row",
+                    "id": "r48"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t49",
+                    "text": "同事：王磊（wanglei@corp.example）"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t50",
+                    "text": "关于你 · 猜测",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "26"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b51-text",
+                    "component": "Button",
+                    "id": "b51",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b51-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b51"
+                    ],
+                    "component": "Row",
+                    "id": "r52"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d53"
+                  },
+                  {
+                    "component": "CheckBox",
+                    "id": "k-sure",
+                    "label": "我知道删了找不回来",
+                    "value": {
+                      "path": "/checks/sure"
+                    }
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "op": "reject",
+                          "person": 1
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b54-text",
+                    "component": "Button",
+                    "id": "b54",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b54-text",
+                    "text": "不是一个人"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "op": "forget",
+                          "person": 1,
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_person"
+                      }
+                    },
+                    "child": "b55-text",
+                    "component": "Button",
+                    "id": "b55",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b55-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "page": "people"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b56-text",
+                    "component": "Button",
+                    "id": "b56"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b56-text",
+                    "text": "回到「人」"
+                  },
+                  {
+                    "children": [
+                      "b54",
+                      "b55",
+                      "b56"
+                    ],
+                    "component": "Row",
+                    "id": "r57"
+                  }
+                ],
+                "surfaceId": "people"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateDataModel": {
+                "path": "/",
+                "surfaceId": "people",
+                "value": {
+                  "checks": {
+                    "apart": false,
+                    "sure": false
+                  },
+                  "choices": {
+                    "other": [
+                      ""
+                    ]
+                  },
+                  "fields": {
+                    "name": "磊哥"
+                  }
+                }
+              },
+              "version": "v0.9"
+            }
+          ],
+          "uri": "page/people?id=1"
+        }
+      ],
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 44,
+    "jsonrpc": "2.0",
+    "method": "resources/read",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "uri": "page/people?id=1"
+    }
+  }
+}

@@ -10,12 +10,16 @@ installer in luoke-core, when a tool is uninstalled). Prints JSON.
                                                       (an empty memory if there is none yet; problems in a dialog)
     python3 -m luoke_mem learn [--force] [--hub SOCK] form understanding from what was typed, through the hub,
                                                       when it is due (DESIGN「归纳理解」); prints what it did
-    python3 -m luoke_mem learn --again                go over all the typing again, from the start (what is
-                                                      known is not learnt twice); the hub's job goes on with it
-    python3 -m luoke_mem record --tool <tool>         write records for a tool with no Python of its own (the
-                                                      audit, in Swift; luoke-mem#7): JSON Lines in, one a line,
+    python3 -m luoke_mem learn --again                go over all the typing and mail records again, from the
+                                                      start (what typing found is not learnt twice; mail's topics
+                                                      the user took no stand on come again); the hub's job goes on
+    python3 -m luoke_mem record --tool <tool>         write records for a tool with no Python of its own (like
+                                                      luoke-scan, in Swift; luoke-mem#7): JSON Lines in, one a line,
                                                       the fields of Memory.record(); one {"id"} or {"error"} line
                                                       out for each; exit 1 if any failed
+    python3 -m luoke_mem mcp [--clock T]              one request of the tool protocol (luoke-agent's
+                                                      docs/工具协议.md §2a): a JSON-RPC line in, the answer out
+                                                      (luoke_mem.agent); --clock fixes the time (the fixtures)
 
 `--path` names another memory file (default ~/.luoke/mem.db, or $LUOKE_HOME/mem.db). Looking at a memory that
 does not exist yet does not create it."""
@@ -24,11 +28,21 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sqlite3
 import sys
 import webbrowser
 
 from . import ui
 from .memory import WholeMemory, default_path
+
+
+def _clock(text: str) -> str:
+    """--clock as the memory writes times: "YYYY-MM-DD HH:MM:SS", local."""
+    import time
+    try:
+        return time.strftime("%Y-%m-%d %H:%M:%S", time.strptime(text, "%Y-%m-%dT%H:%M:%S"))
+    except ValueError:
+        raise argparse.ArgumentTypeError("要写成 YYYY-MM-DDTHH:MM:SS") from None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -44,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
     page = sub.add_parser("ui", parents=[either], help="打开整份记忆的页面：打印它的地址")
     page.add_argument("--open", action="store_true", help="顺便在浏览器里打开")
     page.add_argument("--note", type=int, help="直接打开到这条理解")
-    page.add_argument("--view", choices=["recent"], help="直接打开到「最近记下的」")
+    page.add_argument("--view", choices=["recent", "people"], help="直接打开到「最近记下的」或「人」")
     app = sub.add_parser("app", parents=[either], help="螺壳打开记忆时的入口：在浏览器里打开整份记忆的页面")
     app.add_argument("--note", type=int, help="直接打开到这条理解（luoke://memory?note=N）")
     app.add_argument("--view", choices=["recent"], help="直接打开到「最近记下的」（luoke://memory?view=recent）")
@@ -53,7 +67,9 @@ def main(argv: list[str] | None = None) -> int:
     learn.add_argument("--again", action="store_true", help="从头再过一遍：过过的打字和邮件记录都重新交给模型（打字记下的不会重复；邮件归纳的、你没表过态的话题重来）")
     learn.add_argument("--hub", help="螺壳的 socket（默认找螺壳的；也看 LUOKE_HUB_SOCKET）")
     rec = sub.add_parser("record", parents=[either], help="替没有 Python 的工具写记录：标准输入一行一条 JSON")
-    rec.add_argument("--tool", required=True, help="写的是哪个工具，例如 luoke-audit")
+    rec.add_argument("--tool", required=True, help="写的是哪个工具，例如 luoke-scan")
+    mcp = sub.add_parser("mcp", parents=[either], help="工具协议的一个请求：标准输入一行 JSON-RPC，标准输出一行答复")
+    mcp.add_argument("--clock", type=_clock, help="把时钟定在这个本机时间（YYYY-MM-DDTHH:MM:SS），录样例用")
     serve = sub.add_parser("serve", parents=[either], help=argparse.SUPPRESS)   # what ui.ensure() starts
     serve.add_argument("--idle", type=float, default=ui.IDLE, help=argparse.SUPPRESS)
     serve.add_argument("--hold", type=float, help=argparse.SUPPRESS)          # older callers pass it: ignored
@@ -69,6 +85,13 @@ def main(argv: list[str] | None = None) -> int:
         return ui.run(path, args.ready, idle=args.idle)
     if args.command == "app":
         return ui.app(path, note=args.note, view=args.view)
+    if args.command == "mcp":
+        from . import agent, mcp as protocol
+        server, tool = agent.server(path, now=args.clock)
+        try:
+            return protocol.serve_stdio(server)
+        finally:
+            tool.close()
     if args.command == "learn":
         from .hub import Hub, HubError
         from .learn import again, learn as form
@@ -91,8 +114,8 @@ def main(argv: list[str] | None = None) -> int:
                 with WholeMemory(path) as whole:
                     if args.again:                # from the start; stopped half way, the hub's job goes on
                         again(whole)
-                        from .topics import again as topics_again
-                        topics_again(whole)
+                        from .topics import again_later
+                        again_later(whole)
                     out = form(whole, Hub(args.hub), force=args.force or args.again)
                 from .learn import outcome
                 print(f"learn: {outcome(out)}", file=sys.stderr)    # counts and reason codes only
@@ -175,7 +198,7 @@ def _record(path: str, tool: str) -> int:
                                  happened_at=r.get("happened_at"),
                                  sensitive=sensitive_kinds(r["text"]) if sensitive is None else sensitive)
                 print(json.dumps({"id": rid}), flush=True)
-            except (ValueError, TypeError) as ex:
+            except (ValueError, TypeError, sqlite3.InterfaceError) as ex:
                 failed += 1
                 print(json.dumps({"error": str(ex)}, ensure_ascii=False), flush=True)
     return 1 if failed else 0

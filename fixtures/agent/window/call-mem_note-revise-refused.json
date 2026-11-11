@@ -1,0 +1,54 @@
+{
+  "reply": {
+    "id": 19,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "记忆不保存密码、验证码和证件号码，改一下再点。",
+          "type": "text"
+        }
+      ],
+      "isError": true,
+      "resultType": "complete",
+      "structuredContent": {
+        "code": "invalid"
+      }
+    }
+  },
+  "request": {
+    "id": 19,
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "_meta": {
+        "ai.luoke/user-action": {
+          "at": "2026-11-06T10:07:00+08:00",
+          "componentId": "b8",
+          "surfaceId": "item"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "arguments": {
+        "note": 1,
+        "op": "revise",
+        "text": "本地大模型，验证码 834921"
+      },
+      "name": "mem_note"
+    }
+  }
+}

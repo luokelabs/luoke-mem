@@ -1,0 +1,190 @@
+{
+  "reply": {
+    "id": 21,
+    "jsonrpc": "2.0",
+    "result": {
+      "contents": [
+        {
+          "mimeType": "application/json",
+          "text": [
+            {
+              "createSurface": {
+                "catalogId": "ai.luoke/a2ui/agent/1",
+                "surfaceId": "item"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateComponents": {
+                "components": [
+                  {
+                    "children": [
+                      "h1",
+                      "t2",
+                      "t3",
+                      "t4",
+                      "t5",
+                      "r7",
+                      "d8",
+                      "t9",
+                      "t10",
+                      "t11",
+                      "t12",
+                      "t13",
+                      "r15"
+                    ],
+                    "component": "Column",
+                    "id": "root"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "h1",
+                    "text": "一条理解",
+                    "variant": "h4"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t2",
+                    "text": "本地大模型"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t3",
+                    "text": "关注的话题 · 已被取代 · 10月30日 · 依据 2 条",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t4",
+                    "text": "理由：打字里谈到",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t5",
+                    "text": "已经改成了「本地部署的大模型」",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "33"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b6-text",
+                    "component": "Button",
+                    "id": "b6"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b6-text",
+                    "text": "看改好的"
+                  },
+                  {
+                    "children": [
+                      "b6"
+                    ],
+                    "component": "Row",
+                    "id": "r7"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d8"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t9",
+                    "text": "依据 2 条",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t10",
+                    "text": "看了一篇讲大模型蒸馏的文章"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t11",
+                    "text": "你说的 · 螺壳输入法 · 10月30日 09:30",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t12",
+                    "text": "本地大模型的量化到底掉多少点"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t13",
+                    "text": "你说的 · 螺壳输入法 · 10月27日 21:10",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "page": "kept"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b14-text",
+                    "component": "Button",
+                    "id": "b14"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b14-text",
+                    "text": "回到「记下的」"
+                  },
+                  {
+                    "children": [
+                      "b14"
+                    ],
+                    "component": "Row",
+                    "id": "r15"
+                  }
+                ],
+                "surfaceId": "item"
+              },
+              "version": "v0.9"
+            }
+          ],
+          "uri": "page/item?id=1"
+        }
+      ],
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 21,
+    "jsonrpc": "2.0",
+    "method": "resources/read",
+    "params": {
+      "_meta": {
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "uri": "page/item?id=1"
+    }
+  }
+}

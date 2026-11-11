@@ -250,6 +250,7 @@ const ICONS = {
   brain: '<path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/>',
   database: '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>',
   right: '<path d="m9 18 6-6-6-6"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 };
 const KIND_ICON = { fact: "user", interest: "star", dislike: "ban", preference: "sliders", term: "message" };
 function icon(name) {
@@ -333,7 +334,8 @@ function drawNav() {
     kinds.append(item(k.label, k.active, { kind: k.kind, status: "active" }, KIND_ICON[k.kind] || "brain"));
   }
   nav.append(el("p", { class: "group-label" }, "理解"), kinds,
-    el("ul", { class: "nav last" }, item("来源", summary.sources.length, { page: "sources" }, "database")));
+    el("ul", { class: "nav last" }, item("人", summary.people || "", { page: "people" }, "users"),
+      item("来源", summary.sources.length, { page: "sources" }, "database")));
   nav.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" });   // the narrow bar keeps the page in view
 }
 async function drawMain() {
@@ -342,6 +344,7 @@ async function drawMain() {
   if (view.page === "note") return drawOneNote(main, view.id);
   if (view.page === "recent") return drawRecent(main);
   if (view.page === "sources") return drawSources(main);
+  if (view.page === "people") return drawPeople(main);
   const kind = summary.kinds.find(k => k.kind === view.kind);
   const guesses = view.status === "proposed" || view.status === "observed";
   main.append(guesses ? head("猜测", "还没拿来用。不点也没关系，依据够了会自己记下。")
@@ -439,6 +442,12 @@ function actions(n) {
       if (t && t.trim() && t.trim() !== n.text) { await api("/api/change", { op: "revise", id: n.id, text: t }); done("已修改"); }
     } }, "修改"));
   }
+  if (n.family && n.family.count > 1) {
+    acts.append(el("button", { class: "btn", onclick: async () => {
+      const ok = await ask(`「${n.family.name}」这一类都不要？`, `还没表态的 ${n.family.count} 条都标为不对，以后这一类少提。`, { yes: "都不要" });
+      if (ok) { const r = await api("/api/change", { op: "reject-family", id: n.id }); done(`已否定 ${r.count} 条，以后这一类少提`); }
+    } }, `这一类都不要（${n.family.count}）`));
+  }
   acts.append(el("button", { class: "btn ghost warn push", onclick: async () => {
     const ok = await ask("从记忆里忘掉这一条？", "这条、它的旧版本，以及只被它引用的记录都会删掉，不能恢复。", { yes: "忘掉", warn: true });
     if (ok) { await api("/api/change", { op: "forget", id: n.id }); done("已从记忆里忘掉"); }
@@ -477,11 +486,72 @@ function fromHash() {
   const m = /note=(\d+)/.exec(location.hash);
   if (m) { view = { page: "note", id: +m[1] }; return true; }
   if (/view=recent/.test(location.hash)) { view = { page: "recent" }; return true; }
+  if (/view=people/.test(location.hash)) { view = { page: "people" }; return true; }
   return false;
 }
 window.addEventListener("hashchange", () => { if (fromHash()) { drawNav(); drawMain(); } });
 function mmdd(day) { const [, m, d] = day.split("-"); return `${+m}月${+d}日`; }
 const all = (label, to) => el("div", { class: "list-foot" }, el("button", { class: "link", onclick: () => go(to) }, label, icon("right")));
+function contactLine(c) {
+  // what writing to someone says (0.31): since when, the last time, how much
+  if (!c) return null;
+  const ym = m => { const [y, mm] = m.split("-"); return `${y}年${+mm}月`; };
+  const talk = (c.together || []).map(t => t.text).join("、");
+  return [`${ym(c.first)}起写过信`, `最近一次 ${ym(c.last)}`, `${c.months} 个月共 ${c.count} 封` + (c.cc ? `（抄送 ${c.cc} 封）` : ""),
+    c.lapsed ? "很久没联系" : null, talk ? `常谈 ${talk}` : null].filter(Boolean).join(" · ");
+}
+async function drawPeople(main) {
+  // the people the user's own mail is about and whom they write to (0.30, 0.31): to look at, name, merge, part, forget
+  const o = await api("/api/people");
+  main.append(head("人", "你写信给的人，和你在发出的邮件里写到的人：同一个人的几种叫法、邮箱地址和关于这个人的事放在一起。人名会给语音输入当热词。"));
+  const list = el("div", { class: "list" });
+  if (!o.people.length) list.append(el("div", { class: "empty" }, "还没有。各应用用起来以后，记忆会从你发出的邮件里认出你常写信给的人。"));
+  const change = async (body, msg) => {
+    try { await api("/api/person", body); toast(msg); summary = await api("/api/summary"); drawNav(); drawMain(); } catch (e) { toast(e.message); }
+  };
+  for (const p of o.people) {
+    const rel = [...new Set(p.relations.map(r => r.relation + (r.status === "past" ? "（以前）" : "")))].join("、");
+    const also = [...new Set(p.aliases.map(a => a.name || a.address))].filter(x => x && x !== p.name);
+    const parts = p.aliases.length > 1 ? p.aliases.map(a => el("div", { class: "cite" }, a.name || a.address,
+      el("button", { class: "btn", onclick: async () => {
+        const ok = await ask(`「${a.name || a.address}」不是${p.name}？`, "拆出来，成为另一个人；和它一起来的那几条也跟过去。", { yes: "拆开" });
+        if (ok) change({ op: "split", id: p.id, alias: a.name ? { name: a.name } : { address: a.address } }, "已拆开");
+      } }, "不是这个人"))) : [];
+    const wrote = (p.contact && p.contact.subjects || []).length
+      ? el("div", { class: "cite" }, "最近写的：" + p.contact.subjects.join("；")) : null;
+    const about = el("div", { class: "evidence", hidden: true }, wrote, parts,
+      p.about.map(n => el("div", { class: "cite" }, el("button", { class: "link", onclick: () => go({ page: "note", id: n.id }) }, n.text),
+        el("span", { class: "meta" }, el("span", {}, n.kind_label)))));
+    const opener = el("button", { class: "link opener", onclick: () => { about.hidden = !about.hidden; } },
+      p.aliases.length > 1 ? `叫法和关于这个人的 ${p.notes} 条` : `关于这个人的 ${p.notes} 条`);
+    const acts = el("div", { class: "acts" },
+      el("button", { class: "btn", onclick: async () => {
+        const name = await ask("改名", "以后就用这个名字，也给语音输入当热词。", { input: true, value: p.name, yes: "改好了" });
+        if (name && name.trim()) change({ op: "rename", id: p.id, name: name.trim() }, "已改名");
+      } }, "改名"),
+      el("button", { class: "btn", onclick: async () => {
+        const name = await ask(`${p.name}和谁是同一个人？`, "写下另一个人在这一页上的名字，两个并成一个。", { input: true, yes: "并成一个" });
+        if (!name) return;
+        const other = o.people.find(x => x.id !== p.id && (x.name === name.trim() || x.aliases.some(a => (a.name || a.address) === name.trim())));
+        if (!other) return toast(`这一页上没有「${name.trim()}」`);
+        change({ op: "merge", id: p.id, other: other.id }, "已并成一个人");
+      } }, "同一个人…"),
+      el("button", { class: "btn", onclick: async () => {
+        const ok = await ask(`「${p.name}」不是一个人？`, "比如邮件列表、商家的客服。以后不再把它当成人，它的名字也不再当热词。", { yes: "不是" });
+        if (ok) change({ op: "reject", id: p.id }, "已记下：不是一个人");
+      } }, "不是一个人"),
+      el("button", { class: "btn ghost warn", onclick: async () => {
+        const ok = await ask(`从记忆里忘掉${p.name}？`, "关于这个人的理解、你写信给这个人的记录都会删掉，不能恢复。以后再写信给这个人，会重新认出来。", { yes: "忘掉", warn: true });
+        if (ok) change({ op: "forget", id: p.id }, "已从记忆里忘掉");
+      } }, "忘掉"));
+    list.append(el("div", { class: "row" },
+      el("div", { class: "text" }, p.name, el("div", { class: "meta" }, rel ? el("span", {}, rel) : null,
+        also.length ? el("span", {}, "也叫 " + also.slice(0, 4).join("、")) : null,
+        p.status === "proposed" ? el("span", {}, "猜测") : null),
+        p.contact ? el("div", { class: "meta" }, contactLine(p.contact)) : null, opener, about), acts));
+  }
+  main.append(list);
+}
 async function drawOverview(main) {
   const o = await api("/api/overview");
   main.append(head("概览"));

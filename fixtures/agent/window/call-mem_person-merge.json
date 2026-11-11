@@ -1,0 +1,53 @@
+{
+  "reply": {
+    "id": 40,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "并成一个人了：「林晓」并进了「磊哥」。",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 40,
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "_meta": {
+        "ai.luoke/user-action": {
+          "at": "2026-11-06T10:23:00+08:00",
+          "componentId": "b21",
+          "surfaceId": "people"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "arguments": {
+        "op": "merge",
+        "other": [
+          "2"
+        ],
+        "person": 1
+      },
+      "name": "mem_person"
+    }
+  }
+}

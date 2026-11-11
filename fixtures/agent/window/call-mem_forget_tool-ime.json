@@ -1,0 +1,50 @@
+{
+  "reply": {
+    "id": 50,
+    "jsonrpc": "2.0",
+    "result": {
+      "content": [
+        {
+          "text": "忘掉了螺壳输入法写的：记录 6 条，理解 3 条。",
+          "type": "text"
+        }
+      ],
+      "isError": false,
+      "resultType": "complete"
+    }
+  },
+  "request": {
+    "id": 50,
+    "jsonrpc": "2.0",
+    "method": "tools/call",
+    "params": {
+      "_meta": {
+        "ai.luoke/user-action": {
+          "at": "2026-11-06T10:30:00+08:00",
+          "componentId": "b4",
+          "surfaceId": "sources"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs"
+              ]
+            }
+          }
+        },
+        "io.modelcontextprotocol/clientInfo": {
+          "name": "luoke-agent",
+          "version": "fixtures"
+        },
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28"
+      },
+      "arguments": {
+        "sure": true,
+        "tool": "luoke-ime"
+      },
+      "name": "mem_forget_tool"
+    }
+  }
+}
