@@ -270,6 +270,9 @@ class EnsureTests(unittest.TestCase):
         self.assertEqual(ui.app(self.path, open_url=opened.append, alert=lambda m: None, note=42), 0)
         self.assertEqual(ui.app(self.path, open_url=opened.append, alert=lambda m: None, view="recent"), 0)
         self.assertTrue(opened[-1].endswith("#view=recent"))
+        with mock.patch.object(ui, "app", return_value=0) as app:                 # luoke://memory?view=people (0.36.1)
+            self.assertEqual(cli(["--path", self.path, "app", "--view", "people"]), 0)
+        self.assertEqual(app.call_args.kwargs["view"], "people")
         self.assertRegex(opened[0], r"^http://127\.0\.0\.1:\d+/\?t=[\w-]+#note=42$")
         out = io.StringIO()
         with redirect_stdout(out):

@@ -29,7 +29,7 @@ class FixtureTests(unittest.TestCase):
             if not os.path.isdir(folder):
                 continue
             for name in sorted(os.listdir(folder)):
-                if not name.startswith("read-"):
+                if not name.startswith("read-") or name.startswith("read-data-"):   # data/*: JSON, no cards
                     continue
                 with open(os.path.join(folder, name), encoding="utf-8") as f:
                     value = json.load(f)["reply"]["result"]["contents"][0]["text"]

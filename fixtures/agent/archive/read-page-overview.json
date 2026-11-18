@@ -19,60 +19,78 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
-                      "t3",
-                      "d4",
+                      "d3",
+                      "t4",
                       "t5",
                       "t6",
-                      "t7",
-                      "r9"
+                      "r10",
+                      "r12"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "概览",
-                    "variant": "h4"
+                    "id": "t1",
+                    "text": "最近了解到的",
+                    "variant": "caption"
                   },
                   {
                     "component": "Text",
                     "id": "t2",
-                    "text": "记下了 0 条，有 3 条猜测等你确认。"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t3",
-                    "text": "还没有归纳过，会在你不用电脑时进行。",
-                    "variant": "caption"
+                    "text": "最近没有新了解到的。"
                   },
                   {
                     "component": "Divider",
-                    "id": "d4"
+                    "id": "d3"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t4",
+                    "text": "想跟你确认",
+                    "variant": "caption"
                   },
                   {
                     "component": "Text",
                     "id": "t5",
-                    "text": "最近 14 天各应用记下的",
-                    "variant": "caption"
+                    "text": "以后某商城的促销邮件都归档？"
                   },
                   {
                     "component": "Text",
                     "id": "t6",
-                    "text": "螺壳输入法：2 条"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t7",
-                    "text": "邮件助手：1 条"
+                    "text": "这个月你亲手归档了 6 封某商城的促销。",
+                    "variant": "caption"
                   },
                   {
                     "action": {
                       "event": {
-                        "context": {},
-                        "name": "mem_open"
+                        "context": {
+                          "ask": 3,
+                          "choice": "useful"
+                        },
+                        "name": "mem_reply"
+                      }
+                    },
+                    "child": "b7-text",
+                    "component": "Button",
+                    "id": "b7",
+                    "variant": "primary"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b7-text",
+                    "text": "好"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "ask": 3,
+                          "choice": "useless"
+                        },
+                        "name": "mem_reply"
                       }
                     },
                     "child": "b8-text",
@@ -82,14 +100,58 @@
                   {
                     "component": "Text",
                     "id": "b8-text",
+                    "text": "不用"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "ask": 3,
+                          "choice": "never"
+                        },
+                        "name": "mem_reply"
+                      }
+                    },
+                    "child": "b9-text",
+                    "component": "Button",
+                    "id": "b9"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b9-text",
+                    "text": "别再提"
+                  },
+                  {
+                    "children": [
+                      "b7",
+                      "b8",
+                      "b9"
+                    ],
+                    "component": "Row",
+                    "id": "r10"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {},
+                        "name": "mem_open"
+                      }
+                    },
+                    "child": "b11-text",
+                    "component": "Button",
+                    "id": "b11"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b11-text",
                     "text": "打开整份记忆"
                   },
                   {
                     "children": [
-                      "b8"
+                      "b11"
                     ],
                     "component": "Row",
-                    "id": "r9"
+                    "id": "r12"
                   }
                 ],
                 "surfaceId": "overview"

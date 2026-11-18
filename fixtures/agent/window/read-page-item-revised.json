@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 22,
+    "id": 35,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,38 +19,30 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
-                      "t3",
-                      "r5",
+                      "r4",
                       "f-revise",
-                      "r7",
-                      "k-sure",
-                      "r9",
-                      "t10",
-                      "d11",
+                      "r6",
+                      "r8",
+                      "t9",
+                      "d10",
+                      "t11",
                       "t12",
                       "t13",
-                      "t14",
-                      "r16"
+                      "r15"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "一条理解",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
+                    "id": "t1",
                     "text": "本地部署的大模型"
                   },
                   {
                     "component": "Text",
-                    "id": "t3",
+                    "id": "t2",
                     "text": "关注的话题 · 生效 · 确定 · 你写的 · 11月6日 · 依据 1 条",
                     "variant": "caption"
                   },
@@ -64,22 +56,22 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b4-text",
+                    "child": "b3-text",
                     "component": "Button",
-                    "id": "b4",
+                    "id": "b3",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b4-text",
+                    "id": "b3-text",
                     "text": "不对"
                   },
                   {
                     "children": [
-                      "b4"
+                      "b3"
                     ],
                     "component": "Row",
-                    "id": "r5"
+                    "id": "r4"
                   },
                   {
                     "component": "TextField",
@@ -102,30 +94,22 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b6-text",
+                    "child": "b5-text",
                     "component": "Button",
-                    "id": "b6",
+                    "id": "b5",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b6-text",
+                    "id": "b5-text",
                     "text": "按我改的"
                   },
                   {
                     "children": [
-                      "b6"
+                      "b5"
                     ],
                     "component": "Row",
-                    "id": "r7"
-                  },
-                  {
-                    "component": "CheckBox",
-                    "id": "k-sure",
-                    "label": "我知道删了找不回来",
-                    "value": {
-                      "path": "/checks/sure"
-                    }
+                    "id": "r6"
                   },
                   {
                     "action": {
@@ -133,54 +117,70 @@
                         "context": {
                           "note": 33,
                           "op": "forget",
-                          "sure": {
-                            "path": "/checks/sure"
-                          }
+                          "sure": true
                         },
                         "name": "mem_note"
                       }
                     },
-                    "child": "b8-text",
+                    "child": "b7-label",
                     "component": "Button",
-                    "id": "b8",
+                    "confirm": {
+                      "label": "忘掉",
+                      "text": "连它的依据一起删掉，找不回来。",
+                      "title": "忘掉这一条？"
+                    },
+                    "id": "b7",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b7-icon",
+                      "b7-text"
+                    ],
+                    "component": "Row",
+                    "id": "b7-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b7-icon",
+                    "name": "trash-2"
+                  },
+                  {
                     "component": "Text",
-                    "id": "b8-text",
+                    "id": "b7-text",
                     "text": "忘掉"
                   },
                   {
                     "children": [
-                      "b8"
+                      "b7"
                     ],
                     "component": "Row",
-                    "id": "r9"
+                    "id": "r8"
                   },
                   {
                     "component": "Text",
-                    "id": "t10",
+                    "id": "t9",
                     "text": "改写前是「本地大模型」",
                     "variant": "caption"
                   },
                   {
                     "component": "Divider",
-                    "id": "d11"
+                    "id": "d10"
                   },
                   {
                     "component": "Text",
-                    "id": "t12",
+                    "id": "t11",
                     "text": "依据 1 条",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t13",
+                    "id": "t12",
                     "text": "改为：本地部署的大模型"
                   },
                   {
                     "component": "Text",
-                    "id": "t14",
+                    "id": "t13",
                     "text": "你说的 · 螺壳记忆 · 11月6日 10:08",
                     "variant": "caption"
                   },
@@ -188,26 +188,26 @@
                     "action": {
                       "event": {
                         "context": {
-                          "page": "kept"
+                          "page": "all"
                         },
                         "name": "agent.open_page"
                       }
                     },
-                    "child": "b15-text",
+                    "child": "b14-text",
                     "component": "Button",
-                    "id": "b15"
+                    "id": "b14"
                   },
                   {
                     "component": "Text",
-                    "id": "b15-text",
-                    "text": "回到「记下的」"
+                    "id": "b14-text",
+                    "text": "回到「全部记忆」"
                   },
                   {
                     "children": [
-                      "b15"
+                      "b14"
                     ],
                     "component": "Row",
-                    "id": "r16"
+                    "id": "r15"
                   }
                 ],
                 "surfaceId": "item"
@@ -219,9 +219,6 @@
                 "path": "/",
                 "surfaceId": "item",
                 "value": {
-                  "checks": {
-                    "sure": false
-                  },
                   "fields": {
                     "revise": "本地部署的大模型"
                   }
@@ -237,7 +234,7 @@
     }
   },
   "request": {
-    "id": 22,
+    "id": 35,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {
@@ -247,7 +244,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

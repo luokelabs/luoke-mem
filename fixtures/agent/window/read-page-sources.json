@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 11,
+    "id": 14,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,95 +19,176 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
-                      "t2",
-                      "t3",
-                      "r6",
-                      "t7",
-                      "r10",
-                      "t11",
-                      "d12",
-                      "t13",
-                      "f-clear",
-                      "r15"
+                      "t1",
+                      "i9",
+                      "i17",
+                      "d18",
+                      "t19",
+                      "t20",
+                      "t21",
+                      "d22",
+                      "t23",
+                      "t24",
+                      "t25",
+                      "t26",
+                      "r28"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "各应用写的",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
-                    "text": "忘掉某个应用写的：它的记录、它归纳的、只靠它的记录得出的理解都删掉；你确认过、否定过、改过的留下。删了找不回来。",
+                    "id": "t1",
+                    "text": "各应用",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t3",
-                    "text": "螺壳输入法：记录 5 条，理解 0 条"
-                  },
-                  {
-                    "action": {
-                      "event": {
-                        "context": {
-                          "args": {
-                            "tool": "luoke-ime"
-                          },
-                          "page": "sources"
-                        },
-                        "name": "agent.open_page"
-                      }
-                    },
-                    "child": "b4-text",
-                    "component": "Button",
-                    "id": "b4",
-                    "variant": "borderless"
+                    "id": "t2",
+                    "text": "螺壳输入法"
                   },
                   {
                     "component": "Text",
-                    "id": "b4-text",
-                    "text": "看每天记了什么"
+                    "id": "t3",
+                    "text": "从打的字里学。",
+                    "variant": "caption"
+                  },
+                  {
+                    "children": [
+                      "t2",
+                      "t3"
+                    ],
+                    "component": "Column",
+                    "id": "c4"
                   },
                   {
                     "action": {
                       "event": {
                         "context": {
                           "args": {
-                            "forget": "1",
                             "tool": "luoke-ime"
                           },
-                          "page": "sources"
+                          "page": "settings"
                         },
                         "name": "agent.open_page"
                       }
                     },
-                    "child": "b5-text",
+                    "child": "b5-label",
                     "component": "Button",
                     "id": "b5",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b5-icon",
+                      "b5-text"
+                    ],
+                    "component": "Row",
+                    "id": "b5-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b5-icon",
+                    "name": "eye"
+                  },
+                  {
                     "component": "Text",
                     "id": "b5-text",
-                    "text": "忘掉螺壳输入法写的…"
+                    "text": "看记了什么"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "forget": "1",
+                            "tool": "luoke-ime"
+                          },
+                          "page": "settings"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b6-label",
+                    "component": "Button",
+                    "id": "b6",
+                    "variant": "borderless"
                   },
                   {
                     "children": [
-                      "b4",
-                      "b5"
+                      "b6-icon",
+                      "b6-text"
                     ],
                     "component": "Row",
-                    "id": "r6"
+                    "id": "b6-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b6-icon",
+                    "name": "trash-2"
                   },
                   {
                     "component": "Text",
-                    "id": "t7",
-                    "text": "邮件助手：记录 14 条，理解 6 条"
+                    "id": "b6-text",
+                    "text": "忘掉螺壳输入法写的…"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "on": false,
+                          "tool": "luoke-ime"
+                        },
+                        "name": "mem_learn"
+                      }
+                    },
+                    "child": "b7-text",
+                    "component": "Button",
+                    "id": "b7",
+                    "on": true,
+                    "variant": "switch"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b7-text",
+                    "text": "从螺壳输入法学"
+                  },
+                  {
+                    "children": [
+                      "b5",
+                      "b6",
+                      "b7"
+                    ],
+                    "component": "Row",
+                    "id": "r8"
+                  },
+                  {
+                    "children": [
+                      "c4",
+                      "r8"
+                    ],
+                    "component": "Row",
+                    "id": "i9",
+                    "justify": "spaceBetween"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t10",
+                    "text": "邮件助手"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t11",
+                    "text": "从发出的邮件、写信给谁里学。",
+                    "variant": "caption"
+                  },
+                  {
+                    "children": [
+                      "t10",
+                      "t11"
+                    ],
+                    "component": "Column",
+                    "id": "c12"
                   },
                   {
                     "action": {
@@ -116,20 +197,33 @@
                           "args": {
                             "tool": "luoke-mail"
                           },
-                          "page": "sources"
+                          "page": "settings"
                         },
                         "name": "agent.open_page"
                       }
                     },
-                    "child": "b8-text",
+                    "child": "b13-label",
                     "component": "Button",
-                    "id": "b8",
+                    "id": "b13",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b13-icon",
+                      "b13-text"
+                    ],
+                    "component": "Row",
+                    "id": "b13-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b13-icon",
+                    "name": "eye"
+                  },
+                  {
                     "component": "Text",
-                    "id": "b8-text",
-                    "text": "看每天记了什么"
+                    "id": "b13-text",
+                    "text": "看记了什么"
                   },
                   {
                     "action": {
@@ -139,94 +233,152 @@
                             "forget": "1",
                             "tool": "luoke-mail"
                           },
-                          "page": "sources"
+                          "page": "settings"
                         },
                         "name": "agent.open_page"
                       }
                     },
-                    "child": "b9-text",
+                    "child": "b14-label",
                     "component": "Button",
-                    "id": "b9",
+                    "id": "b14",
                     "variant": "borderless"
                   },
                   {
-                    "component": "Text",
-                    "id": "b9-text",
-                    "text": "忘掉邮件助手写的…"
-                  },
-                  {
                     "children": [
-                      "b8",
-                      "b9"
+                      "b14-icon",
+                      "b14-text"
                     ],
                     "component": "Row",
-                    "id": "r10"
+                    "id": "b14-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b14-icon",
+                    "name": "trash-2"
                   },
                   {
                     "component": "Text",
-                    "id": "t11",
-                    "text": "你说的和记忆归纳的：理解 26 条（在「记下的」里一条条删，或者清空整份记忆）",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d12"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t13",
-                    "text": "清空整份记忆：所有应用写的和记忆归纳的都删掉，找不回来。要清空，在下面输入「清空」。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "TextField",
-                    "id": "f-clear",
-                    "label": "输入「清空」",
-                    "value": {
-                      "path": "/fields/clear"
-                    }
+                    "id": "b14-text",
+                    "text": "忘掉邮件助手写的…"
                   },
                   {
                     "action": {
                       "event": {
                         "context": {
-                          "confirm": {
-                            "path": "/fields/clear"
-                          }
+                          "on": false,
+                          "tool": "luoke-mail"
+                        },
+                        "name": "mem_learn"
+                      }
+                    },
+                    "child": "b15-text",
+                    "component": "Button",
+                    "id": "b15",
+                    "on": true,
+                    "variant": "switch"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b15-text",
+                    "text": "从邮件助手学"
+                  },
+                  {
+                    "children": [
+                      "b13",
+                      "b14",
+                      "b15"
+                    ],
+                    "component": "Row",
+                    "id": "r16"
+                  },
+                  {
+                    "children": [
+                      "c12",
+                      "r16"
+                    ],
+                    "component": "Row",
+                    "id": "i17",
+                    "justify": "spaceBetween"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d18"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t19",
+                    "text": "整理",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t20",
+                    "text": "还没有整理过。下次在你不用电脑时。"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t21",
+                    "text": "还没有归纳过打的字，会在你不用电脑时进行。",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d22"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t23",
+                    "text": "数据",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t24",
+                    "text": "记住的事 19 条"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t25",
+                    "text": "输入法词条 4 条"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t26",
+                    "text": "清空整份记忆：所有应用写的和记忆归纳的都删掉，找不回来。",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "confirm": "清空"
                         },
                         "name": "mem_forget_all"
                       }
                     },
-                    "child": "b14-text",
+                    "child": "b27-text",
                     "component": "Button",
-                    "id": "b14"
+                    "confirm": {
+                      "label": "清空",
+                      "text": "记住的事 19 条、输入法词条 4 条和各应用写的记录都删掉，找不回来。",
+                      "title": "清空整份记忆？"
+                    },
+                    "id": "b27"
                   },
                   {
                     "component": "Text",
-                    "id": "b14-text",
+                    "id": "b27-text",
                     "text": "清空整份记忆"
                   },
                   {
                     "children": [
-                      "b14"
+                      "b27"
                     ],
                     "component": "Row",
-                    "id": "r15"
+                    "id": "r28"
                   }
                 ],
                 "surfaceId": "sources"
-              },
-              "version": "v0.9"
-            },
-            {
-              "updateDataModel": {
-                "path": "/",
-                "surfaceId": "sources",
-                "value": {
-                  "fields": {
-                    "clear": ""
-                  }
-                }
               },
               "version": "v0.9"
             }
@@ -238,7 +390,7 @@
     }
   },
   "request": {
-    "id": 11,
+    "id": 14,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {
@@ -248,7 +400,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

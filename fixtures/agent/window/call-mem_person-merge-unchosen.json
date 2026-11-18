@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 39,
+    "id": 51,
     "jsonrpc": "2.0",
     "result": {
       "content": [
@@ -12,19 +12,20 @@
       "isError": true,
       "resultType": "complete",
       "structuredContent": {
-        "code": "invalid"
+        "code": "invalid",
+        "reason": "no_choice"
       }
     }
   },
   "request": {
-    "id": 39,
+    "id": 51,
     "jsonrpc": "2.0",
     "method": "tools/call",
     "params": {
       "_meta": {
         "ai.luoke/user-action": {
-          "at": "2026-11-06T10:22:00+08:00",
-          "componentId": "b21",
+          "at": "2026-11-06T10:21:00+08:00",
+          "componentId": "b20",
           "surfaceId": "people"
         },
         "io.modelcontextprotocol/clientCapabilities": {
@@ -32,7 +33,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

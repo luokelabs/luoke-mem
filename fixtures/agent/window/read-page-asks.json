@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 7,
+    "id": 11,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,37 +19,30 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
                       "t3",
-                      "t4",
-                      "r6",
-                      "d7",
-                      "t8"
+                      "r5",
+                      "d6",
+                      "t7"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "想问的",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
+                    "id": "t1",
                     "text": "记忆想问你的事和给你的建议，会在「今天」里一件件问你。不想现在答的点「归档」：不算回答，记忆也不会自己再问；想答了，在下面「已归档」里点「放回」，它回到「今天」。",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t3",
+                    "id": "t2",
                     "text": "「本地大模型」，对吗？"
                   },
                   {
                     "component": "Text",
-                    "id": "t4",
+                    "id": "t3",
                     "text": "想问你 · 11月5日提出",
                     "variant": "caption"
                   },
@@ -65,30 +58,30 @@
                         "name": "mem_archive"
                       }
                     },
-                    "child": "b5-text",
+                    "child": "b4-text",
                     "component": "Button",
-                    "id": "b5",
+                    "id": "b4",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b5-text",
+                    "id": "b4-text",
                     "text": "归档"
                   },
                   {
                     "children": [
-                      "b5"
+                      "b4"
                     ],
                     "component": "Row",
-                    "id": "r6"
+                    "id": "r5"
                   },
                   {
                     "component": "Divider",
-                    "id": "d7"
+                    "id": "d6"
                   },
                   {
                     "component": "Text",
-                    "id": "t8",
+                    "id": "t7",
                     "text": "还没有归档的。",
                     "variant": "caption"
                   }
@@ -105,7 +98,7 @@
     }
   },
   "request": {
-    "id": 7,
+    "id": 11,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {
@@ -115,7 +108,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

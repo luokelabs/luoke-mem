@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 7,
+    "id": 11,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,39 +19,69 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
                       "t3",
-                      "d4",
-                      "t5"
+                      "r5",
+                      "d6",
+                      "t7"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "想问的",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
+                    "id": "t1",
                     "text": "记忆想问你的事和给你的建议，会在「今天」里一件件问你。不想现在答的点「归档」：不算回答，记忆也不会自己再问；想答了，在下面「已归档」里点「放回」，它回到「今天」。",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t3",
-                    "text": "现在没有想问你的。"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d4"
+                    "id": "t2",
+                    "text": "「Mira」和「Mira Chen」是同一个人吗？"
                   },
                   {
                     "component": "Text",
-                    "id": "t5",
+                    "id": "t3",
+                    "text": "想问你 · 11月5日提出",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "asks": [
+                            1
+                          ],
+                          "op": "archive"
+                        },
+                        "name": "mem_archive"
+                      }
+                    },
+                    "child": "b4-text",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b4-text",
+                    "text": "归档"
+                  },
+                  {
+                    "children": [
+                      "b4"
+                    ],
+                    "component": "Row",
+                    "id": "r5"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d6"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t7",
                     "text": "还没有归档的。",
                     "variant": "caption"
                   }
@@ -68,12 +98,24 @@
     }
   },
   "request": {
-    "id": 7,
+    "id": 11,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {
       "_meta": {
-        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
+              ]
+            }
+          }
+        },
         "io.modelcontextprotocol/clientInfo": {
           "name": "luoke-agent",
           "version": "fixtures"

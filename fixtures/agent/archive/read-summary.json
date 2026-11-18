@@ -7,8 +7,11 @@
         {
           "mimeType": "application/json",
           "text": {
-            "count": 3,
-            "text": "记下了 0 条，有 3 条猜测等你确认。"
+            "count": 1,
+            "kept": 0,
+            "pending": 3,
+            "state": "quiet",
+            "text": "最近没有新了解到的。"
           },
           "uri": "summary"
         }

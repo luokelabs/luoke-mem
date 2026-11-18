@@ -124,6 +124,32 @@ class MemoryTests(unittest.TestCase):
         whole.close()
         other.close()
 
+    def test_a_tool_the_user_stopped_is_not_learnt_from(self):
+        """0.38: the user stopped the memory learning from a tool; what it writes is not kept, what it wrote stays,
+        what the user says through it is theirs; the list outlives forgetting the tool and clearing everything."""
+        kept = self.mem.record("user", "statement", "你发出的邮件：「排期」", topic="sent-mail")
+        whole = WholeMemory(self.mem.path)
+        with self.assertRaises(ValueError):
+            whole.stop_learning("luoke-mem")                                     # the memory's own, never
+        whole.stop_learning("luoke-mail", now="2026-11-13 10:00:00")
+        self.assertEqual(self.mem.stopped(), [{"tool": "luoke-mail", "at": "2026-11-13 10:00:00"}])
+        self.assertEqual(self.mem.record("user", "statement", "你发出的邮件：「答辩」", topic="sent-mail"), 0)
+        self.assertIsNone(self.mem.propose("interest", "论文", [kept]))
+        self.assertIsNone(self.mem.conclude("fact", "在写论文", [kept]))
+        self.assertEqual([r["id"] for r in self.mem.records()], [kept])           # what it wrote stays
+        said = self.mem.state("fact", "我在邮件助手里亲口说的")                    # the user's words: the memory's
+        self.assertEqual(self.mem.note(said)["status"], "active")
+        ime = Memory(self.mem.path, tool="luoke-ime")
+        self.assertTrue(ime.record("user", "statement", "下周去杭州", topic="ime-commit"))   # other tools as before
+        whole.forget_tool("luoke-mail")
+        whole.forget_all()
+        self.assertEqual([s["tool"] for s in whole.stopped()], ["luoke-mail"])     # a setting, not what is kept
+        whole.resume_learning("luoke-mail")
+        self.assertTrue(self.mem.record("user", "statement", "你发出的邮件：「排期」", topic="sent-mail"))
+        self.assertEqual(whole.stopped(), [])
+        ime.close()
+        whole.close()
+
     def test_a_tool_reads_every_record_and_all_the_evidence(self):
         """Top-level ADR 0013: the machine is the boundary; any tool reads what any tool wrote."""
         ime = Memory(self.mem.path, tool="luoke-ime")

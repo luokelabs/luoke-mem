@@ -6,7 +6,10 @@
   "produced": {
     "features": [
       "openPage",
-      "pageArgs"
+      "pageArgs",
+      "confirm",
+      "rowOpen",
+      "fieldSubmit"
     ],
     "mcp": "python3 -m luoke_mem --path <假记忆> mcp --clock <那一步的时钟>：一个请求一个进程",
     "seed": [
@@ -18,7 +21,7 @@
     "tz": "Asia/Shanghai",
     "user_action_at": "点按时的 at 是那一步的时钟，按 Asia/Shanghai 写"
   },
-  "situation": "螺壳的核心认页带参数（`pageArgs`）：记忆网页上能做的，都在主窗口记忆的页上做。用户从「今天」的卡片跳到那一条，在「记下的」里按类看、翻页、搜索，看一条的全部依据、改写、拆出并进来的说法、说「这一类都不要」，把以前的事说成现在还是，看订阅精选的口味，给人改名、拆开、并成一个，看邮件助手每天记了什么，先看会删多少再忘掉输入法写的。",
+  "situation": "螺壳的核心认页带参数（`pageArgs`）：记忆网页上能做的，都在主窗口记忆的页上做。用户从「今天」的卡片跳到那一条，在「全部记忆」里按类看、翻页、搜索、看待确认的，看一条的全部依据、改写、拆出并进来的说法、说「这一类都不要」，把以前的事说成现在还是，看订阅精选的口味，给人改名、拆开、并成一个，在设置里看邮件助手每天记了什么，先看会删多少再忘掉输入法写的，关掉邮件助手的开关（不再从它学）再打开。",
   "steps": [
     {
       "clock": "2026-11-06T10:00:00",
@@ -52,6 +55,26 @@
     },
     {
       "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「all」",
+      "file": "read-page-all.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「people」",
+      "file": "read-page-people.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「settings」",
+      "file": "read-page-settings.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「item」",
+      "file": "read-page-item.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
       "do": "打开应用页的「asks」",
       "file": "read-page-asks.json"
     },
@@ -67,18 +90,63 @@
     },
     {
       "clock": "2026-11-06T10:00:00",
-      "do": "打开应用页的「people」",
-      "file": "read-page-people.json"
-    },
-    {
-      "clock": "2026-11-06T10:00:00",
       "do": "打开应用页的「sources」",
       "file": "read-page-sources.json"
     },
     {
       "clock": "2026-11-06T10:00:00",
-      "do": "打开应用页的「item」",
-      "file": "read-page-item.json"
+      "do": "读原始数据 data/recent",
+      "file": "read-data-recent.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/helped",
+      "file": "read-data-helped.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/asks",
+      "file": "read-data-asks.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/notes",
+      "file": "read-data-notes.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/people",
+      "file": "read-data-people.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/sources",
+      "file": "read-data-sources.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/data",
+      "file": "read-data-data.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/ask?id=1（卡片、概览上的一件）",
+      "file": "read-data-ask-1.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "原始数据：「学校：某大学计算机系」和它的全部依据",
+      "file": "read-data-note.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "原始数据：全部记忆的第二页",
+      "file": "read-data-notes-p2.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "原始数据：全部记忆里待确认的",
+      "file": "read-data-notes-pending.json"
     },
     {
       "clock": "2026-11-06T10:01:00",
@@ -87,23 +155,23 @@
     },
     {
       "clock": "2026-11-06T10:02:00",
-      "do": "「记下的」上点「关注的话题 16」",
-      "file": "read-page-kept-interest.json"
+      "do": "「全部记忆」上点「关注的话题」",
+      "file": "read-page-all-interest.json"
     },
     {
       "clock": "2026-11-06T10:03:00",
       "do": "点「下一页」",
-      "file": "read-page-kept-interest-2.json"
+      "file": "read-page-all-interest-2.json"
     },
     {
       "clock": "2026-11-06T10:04:00",
       "do": "搜索框里写「计算」，点「搜索」",
-      "file": "read-page-kept-search.json"
+      "file": "read-page-all-search.json"
     },
     {
       "clock": "2026-11-06T10:05:00",
-      "do": "打开「猜测」",
-      "file": "read-page-guesses-again.json"
+      "do": "点「待确认」",
+      "file": "read-page-all-pending.json"
     },
     {
       "clock": "2026-11-06T10:06:00",
@@ -132,8 +200,8 @@
     },
     {
       "clock": "2026-11-06T10:10:00",
-      "do": "「记下的」上点「关于你」",
-      "file": "read-page-kept-fact.json"
+      "do": "「全部记忆」上点「关于你」",
+      "file": "read-page-all-fact.json"
     },
     {
       "clock": "2026-11-06T10:11:00",
@@ -152,7 +220,7 @@
     },
     {
       "clock": "2026-11-06T10:13:00",
-      "do": "「某银行的信用卡」的「看依据」",
+      "do": "「某银行的信用卡」（只凭一封信，不在列表上）的那一页",
       "file": "read-page-item-family.json"
     },
     {
@@ -167,8 +235,8 @@
     },
     {
       "clock": "2026-11-06T10:15:00",
-      "do": "「记下的」上点「以前的事 1」",
-      "file": "read-page-kept-past.json"
+      "do": "「全部记忆」上点「以前的事」",
+      "file": "read-page-all-past.json"
     },
     {
       "clock": "2026-11-06T10:16:00",
@@ -178,104 +246,124 @@
     {
       "clock": "2026-11-06T10:16:00",
       "do": "窗口重新读这一页",
-      "file": "read-page-kept-past-after.json"
+      "file": "read-page-all-past-after.json"
     },
     {
       "clock": "2026-11-06T10:17:00",
       "do": "再看「关于你」：「住在杭州」「住在北京」排在一起，各写「可能和上下 1 条是同一件」",
-      "file": "read-page-kept-fact-alike.json"
+      "file": "read-page-all-fact-alike.json"
     },
     {
       "clock": "2026-11-06T10:18:00",
-      "do": "点「最近记下的」",
-      "file": "read-page-kept-recent.json"
+      "do": "点「精选的口味」：不算在「全部」里",
+      "file": "read-page-all-taste.json"
     },
     {
       "clock": "2026-11-06T10:19:00",
-      "do": "点「精选的口味 1」：不算在「全部」里",
-      "file": "read-page-kept-taste.json"
-    },
-    {
-      "clock": "2026-11-06T10:20:00",
-      "do": "「人」上王磊那一行的「详细」",
+      "do": "「人物」上王磊那一行",
       "file": "read-page-people-wang.json"
     },
     {
-      "clock": "2026-11-06T10:21:00",
+      "clock": "2026-11-06T10:20:00",
       "do": "名字改成「磊哥」，点「改名」",
       "file": "call-mem_person-rename.json"
     },
     {
-      "clock": "2026-11-06T10:21:00",
+      "clock": "2026-11-06T10:20:00",
       "do": "窗口重新读这一页",
       "file": "read-page-people-after-rename.json"
     },
     {
-      "clock": "2026-11-06T10:22:00",
+      "clock": "2026-11-06T10:21:00",
       "do": "没选人就点「并成一个」：不并",
       "file": "call-mem_person-merge-unchosen.json"
     },
     {
-      "clock": "2026-11-06T10:23:00",
+      "clock": "2026-11-06T10:22:00",
       "do": "选「林晓」再点：林晓并进来",
       "file": "call-mem_person-merge.json"
     },
     {
-      "clock": "2026-11-06T10:23:00",
+      "clock": "2026-11-06T10:22:00",
       "do": "窗口重新读这一页",
       "file": "read-page-people-after-merge.json"
     },
     {
-      "clock": "2026-11-06T10:24:00",
+      "clock": "2026-11-06T10:23:00",
       "do": "并错了：林晓的地址不是他，没勾「确定不是同一个人」就点「linxiao@corp.example」的「不是这个人」：不拆",
       "file": "call-mem_person-split-unsure.json"
     },
     {
-      "clock": "2026-11-06T10:24:00",
+      "clock": "2026-11-06T10:23:00",
       "do": "勾上「确定不是同一个人」再点",
       "file": "call-mem_person-split.json"
     },
     {
-      "clock": "2026-11-06T10:24:00",
+      "clock": "2026-11-06T10:23:00",
       "do": "窗口重新读这一页",
       "file": "read-page-people-after-split.json"
     },
     {
+      "clock": "2026-11-06T10:24:00",
+      "do": "点齿轮打开「设置」",
+      "file": "read-page-settings-again.json"
+    },
+    {
       "clock": "2026-11-06T10:25:00",
-      "do": "打开「各应用写的」",
-      "file": "read-page-sources-again.json"
+      "do": "邮件助手那一行的「看记了什么」：最近有记录的那天",
+      "file": "read-page-settings-mail.json"
     },
     {
       "clock": "2026-11-06T10:26:00",
-      "do": "邮件助手那一行的「看每天记了什么」：最近有记录的那天",
-      "file": "read-page-sources-mail.json"
+      "do": "点「10月30日 2 条」",
+      "file": "read-page-settings-mail-day.json"
     },
     {
       "clock": "2026-11-06T10:27:00",
-      "do": "点「10月30日 2 条」",
-      "file": "read-page-sources-mail-day.json"
+      "do": "回到「设置」",
+      "file": "read-page-settings-third.json"
     },
     {
       "clock": "2026-11-06T10:28:00",
-      "do": "回到「各应用写的」",
-      "file": "read-page-sources-third.json"
+      "do": "输入法那一行的「忘掉螺壳输入法写的…」：先说会删多少",
+      "file": "read-page-settings-forget-ime.json"
     },
     {
       "clock": "2026-11-06T10:29:00",
-      "do": "输入法那一行的「忘掉螺壳输入法写的…」：先说会删多少",
-      "file": "read-page-sources-forget-ime.json"
-    },
-    {
-      "clock": "2026-11-06T10:30:00",
-      "do": "勾上「我知道删了找不回来」，点「忘掉螺壳输入法写的」",
+      "do": "点「忘掉螺壳输入法写的」（窗口先弹确认，用户点了确定）",
       "file": "call-mem_forget_tool-ime.json"
     },
     {
-      "clock": "2026-11-06T10:30:00",
+      "clock": "2026-11-06T10:29:00",
       "do": "窗口重新读这一页：输入法已经没有写在记忆里的了",
-      "file": "read-page-sources-forget-ime-after.json"
+      "file": "read-page-settings-forget-ime-after.json"
+    },
+    {
+      "clock": "2026-11-06T10:30:00",
+      "do": "回到「设置」",
+      "file": "read-page-settings-fourth.json"
+    },
+    {
+      "clock": "2026-11-06T10:31:00",
+      "do": "关掉邮件助手那一行的开关：记忆不再从它学",
+      "file": "call-mem_learn-off.json"
+    },
+    {
+      "clock": "2026-11-06T10:31:00",
+      "do": "窗口重新读这一页：开关关着，那一行写「不再从它学」",
+      "file": "read-page-settings-learn-off.json"
+    },
+    {
+      "clock": "2026-11-06T10:32:00",
+      "do": "再打开",
+      "file": "call-mem_learn-on.json"
+    },
+    {
+      "clock": "2026-11-06T10:32:00",
+      "do": "窗口重新读这一页：开关开着",
+      "file": "read-page-settings-learn-on.json"
     }
   ],
   "title": "记忆的事都在窗口里做",
-  "window": "页上的按钮多了「看依据」「详细」「看每天记了什么」、按类的一排、搜索框和「上一页」「下一页」（都是 `agent.open_page`，带 `args`），没有「打开整份记忆」，卡片上的「在螺壳记忆里看」跳到「一条理解」。同一话题的事实排在一起，写「可能和上下 N 条是同一件」；以前的事写「大约 N 年」；「各应用写的」上「忘掉…写的…」先到一页说会删多少，勾上再点。每次点完，窗口带着同样的参数重新读那一页。"
+  "window": "页上的按钮多了「看依据」「详细」「看记了什么」、按类的一排（不带条数）、搜索框和「上一页」「下一页」（都是 `agent.open_page`，带 `args`），没有「打开整份记忆」，卡片上的「在螺壳记忆里看」跳到「一条理解」。同一话题的事实排在一起，写「可能和上下 N 条是同一件」；以前的事写「大约 N 年」；只凭一条依据的猜测不在列表上（问到的除外）；「设置」上「忘掉…写的…」先到一页说会删多少。「忘掉」「清空整份记忆」的按钮带 `confirm`（窗口先弹确认），「忘掉」带 `sure: true`，页上没有勾选框；行上是一项一行（`justify: spaceBetween`：左边字，右边图标）。「设置」每个应用一行的最右边是一个开关（`variant: \"switch\"`），关着的那一行写「不再从它学。已经记下的留着。」。每次点完，窗口带着同样的参数重新读那一页。"
 }

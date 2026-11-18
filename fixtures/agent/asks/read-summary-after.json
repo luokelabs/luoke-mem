@@ -1,14 +1,17 @@
 {
   "reply": {
-    "id": 20,
+    "id": 38,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
         {
           "mimeType": "application/json",
           "text": {
-            "count": 1,
-            "text": "记下了 3 条，有 1 条猜测等你确认。"
+            "count": 0,
+            "kept": 3,
+            "pending": 0,
+            "state": "quiet",
+            "text": "最近没有新了解到的。"
           },
           "uri": "summary"
         }
@@ -17,7 +20,7 @@
     }
   },
   "request": {
-    "id": 20,
+    "id": 38,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

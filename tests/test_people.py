@@ -3,11 +3,13 @@ names the user types becoming terms (voice hotwords). Made-up mail and typing on
 from __future__ import annotations
 
 import os
+import re
 import sqlite3
 import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 from contextlib import closing
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -74,6 +76,50 @@ class PeopleTests(unittest.TestCase):
         again = L.ruminate(self.whole, NOW)                                               # the same people again
         self.assertEqual(again["people"], 2)
         self.assertEqual({e["id"] for e in self.whole.entities()}, {wang["id"], people["王总"]["id"]})
+
+    def test_names_alike_are_asked_whether_one_person(self):
+        """0.39: two people the memory keeps apart whose names look alike, or whose addresses are the same before the
+        @, are asked about; 是 merges them, 不是 is never asked again."""
+        self.assertTrue(L._alike_names("王磊", "王磊老师"))
+        self.assertTrue(L._alike_names("Frank", "Frank Lou"))
+        self.assertTrue(L._alike_names("Lou Frank", "frank lou"))
+        for a, b in (("王磊", "王"), ("王磊", "王总"), ("王磊", "王磊的同事在北京"), ("Al", "Al Chen"), ("Ann", "Anna")):
+            self.assertFalse(L._alike_names(a, b), (a, b))
+        self.sent("同事:王磊", "同事：王磊（wanglei@corp.example）")
+        self.sent("上级:王磊老师", "上级：王磊老师")
+        self.sent("客户:Mira", "客户：Mira")
+        self.sent("客户:Mira Chen", "客户：Mira Chen")
+        self.sent("朋友:小王", "朋友：小王（wanglei@home.example）")
+        self.sent("上级:王总", "上级：王总")
+        done = L.ruminate(self.whole, NOW)
+        self.assertEqual(done["people"], 6)
+        asks = {a["text"]: a for a in self.whole.asks(status=["open"]) if a["key"].startswith("same-person:")}
+        self.assertEqual(done["questions"], 3)                                        # three a day, all told
+        self.assertEqual({frozenset(re.findall(r"「([^」]+)」", t)) for t in asks},
+                         {frozenset({"王磊", "王磊老师"}), frozenset({"Mira", "Mira Chen"}), frozenset({"王磊", "小王"})})
+        teacher = next(a for t, a in asks.items() if "王磊老师" in t)
+        self.assertEqual((teacher["why"], teacher["answer"]), ("两个称呼，一个里带着另一个。", {"type": "yes_no"}))
+        with self.assertRaises(ValueError):
+            self.whole.reply(teacher["id"], "answer", "可能吧", now=AT)
+        self.whole.reply(teacher["id"], "answer", "是", now=AT)
+        people = {e["name"]: e for e in self.whole.entities(kind="person")}
+        self.assertNotIn("王磊老师", people)
+        self.assertIn("王磊老师", {x.get("name") for x in people["王磊"]["aliases"]})
+        self.assertEqual({r["relation"] for r in people["王磊"]["relations"]}, {"同事", "上级"})
+        mira = next(a for t, a in asks.items() if "Mira" in t)
+        self.whole.reply(mira["id"], "answer", "不是", now=AT)
+        self.assertEqual(self.whole.asks(status=["never"])[0]["id"], mira["id"])
+        later = NOW + 3 * 86400
+        L.ruminate(self.whole, later)
+        texts = [a["text"] for a in self.whole.asks(status=["open"], now=AT)]
+        self.assertFalse(any("Mira" in t or "王磊老师" in t for t in texts), texts)   # merged; said 不是
+        self.assertTrue(any("小王" in t for t in texts), texts)                                   # wanglei@ twice
+        wang = next(a for a in self.whole.asks(status=["open"], now=AT) if "小王" in a["text"])
+        self.assertEqual(wang["why"], "两个邮箱地址 @ 前面一样（wanglei）。")
+        people = {e["name"]: e for e in self.whole.entities(kind="person")}
+        self.whole.merge_people(people["王磊"]["id"], people["小王"]["id"], now=AT)    # done on the page instead
+        L.ruminate(self.whole, later + 3600)
+        self.assertNotIn(wang["id"], [a["id"] for a in self.whole.asks(status=["open"], now=AT)])   # taken back
 
     def test_only_people_the_user_writes_about(self):
         r = self.mail.record("third_party", "statement", "王小明发来 3 封", topic="received-mail", happened_at="2026-10-20 09:00:00")
@@ -178,6 +224,23 @@ class PeopleTests(unittest.TestCase):
         self.assertEqual({a.get("name") or a.get("address") for a in wang["aliases"]},
                          {"王磊", "Lei Wang", "wanglei@corp.example"})
         self.assertEqual(wang["contact"]["count"], 5)
+
+    def test_desks_and_robots_are_not_people(self):
+        """0.36.4: claims@, unsubscribe@, no-reply@ and the like were on the 人 page; one the user decided on stays."""
+        for addr, name in (("claims@insurer.example", "Claims"), ("unsubscribe@shop.example", ""),
+                           ("no-reply@bank.example", "Bank"), ("billing+cn@cloud.example", ""),
+                           ("lin@corp.example", "林晓")):
+            self.wrote(addr, name, "2026-09", 2)
+            self.wrote(addr, name, "2026-10", 2)
+        L.ruminate(self.whole, NOW)
+        self.assertEqual([e["name"] for e in self.whole.entities()], ["林晓"])
+        with mock.patch("luoke_mem.memory._listish", return_value=False):   # as before 0.36.4: a person each
+            L.ruminate(self.whole, NOW)
+        self.assertEqual(len(self.whole.entities()), 5)
+        kept = next(e for e in self.whole.entities() if e["name"] == "Claims")
+        self.whole.rename_person(kept["id"], "保险理赔")                       # the user decided on this one
+        L.ruminate(self.whole, NOW)
+        self.assertEqual(sorted(e["name"] for e in self.whole.entities()), sorted(["林晓", "保险理赔"]))
 
     def test_a_person_long_not_written_to_is_lapsed(self):
         self.wrote("old@corp.example", "老同学", "2025-12", 2)

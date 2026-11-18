@@ -146,9 +146,9 @@ def action_name(action: str, data: dict | None = None) -> str:
 # keeps working on a file a newer one has touched. PRAGMA user_version says the newest schema that opened the
 # file (the remainder after the thousands); a change older libraries could not live with starts a new thousand,
 # and they refuse it.
-SCHEMA_VERSION = 8          # 5: facts from others waiting to be asked became 观察中 (ADR 0011 amendment); 6: the
+SCHEMA_VERSION = 9          # 5: facts from others waiting to be asked became 观察中 (ADR 0011 amendment); 6: the
                             # agent's list (ADR 0012): asks.evidence, rank, action, key; 7: notes.data_json (habits);
-                            # 8: entities and notes.entity (0.30: people)
+                            # 8: entities and notes.entity (0.30: people); 9: stopped (0.38: tools not learnt from)
 # Sensitive context (top-level ADR 0004) moves a file to the next thousand when the first of it is written:
 # libraries before 0.8 would hand it to any tool, so they refuse the file then; until then they still work.
 PROTECTED = 1
@@ -189,6 +189,9 @@ CREATE TABLE IF NOT EXISTS asks (
 CREATE TABLE IF NOT EXISTS entities (
   id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL, aliases_json TEXT NOT NULL, status TEXT NOT NULL,
   merged_into INTEGER, data_json TEXT, formed_at TEXT NOT NULL, decided_at TEXT
+);
+CREATE TABLE IF NOT EXISTS stopped (
+  tool TEXT PRIMARY KEY, at TEXT NOT NULL
 );
 """
 ASK_KINDS = ("question", "suggestion")
@@ -332,8 +335,14 @@ CONTACT_MIN = (2, 2)                                 # a person of their own: wr
 LAPSED_DAYS = 180                                    # not written to for this long: 很久没联系 (the person stays)
 SUBJECTS_SHOWN, TOGETHER_SHOWN = 3, 3                # the latest subjects, the topics talked about, on the page
 HOTWORD_SHARE = {"person": 0.4, "name": 0.2}         # at most, of the voice hotwords; the user's own words the rest
+# a list or a desk, not a person, by the look of its address or name; a desk one writes to only to get something done
+# (claims, unsubscribing, a receipt) too (0.36.4: claims@ and unsubscribe@ were people on the window's 人 page)
 LISTISH = re.compile(r"(?i)^(all|team|list|group|staff|everyone|announce|info|support|service|hello|contact|admin|"
-                     r"notifications?|news|marketing|sales|billing|hr|jobs|office)[-_.@]|全体|团队|群|小组|部门")
+                     r"notifications?|news|newsletters?|marketing|sales|billing|hr|jobs|office|claims?|unsubscribe|"
+                     r"no-?reply|do-?not-?reply|donotreply|mailer-daemon|postmaster|bounces?|receipts?|orders?|"
+                     r"invoices?|payments?|accounts?|alerts?|notify|feedback|help|helpdesk|care|customer[-_.]?(service|care)|"
+                     r"security|verify|verification|members?|membership|subscriptions?|digest|updates?)[-_.@+]"
+                     r"|全体|团队|群|小组|部门")
 ADDRESS = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 
 
@@ -350,10 +359,14 @@ def _person(topic, text: str) -> tuple | None:
     return (head.strip(), name, addrs) if name or addrs else None
 
 
+def _listish(addr: str, c: dict) -> bool:
+    return bool(LISTISH.search(addr) or LISTISH.search(c.get("name") or ""))
+
+
 def _worth_a_person(addr: str, c: dict) -> bool:
     """Whether someone the user writes to is a person of their own: written to (as the recipient) at least
     CONTACT_MIN mails in as many months, and not a list or a shop's desk by the look of it."""
-    if LISTISH.search(addr) or LISTISH.search(c.get("name") or ""):
+    if _listish(addr, c):
         return False
     to = {m: (t if (t or cc) else count) for m, (count, t, cc) in c["months"].items()}   # no to/cc given: all count
     to = {m: n for m, n in to.items() if n > 0}
@@ -409,6 +422,15 @@ def _often(data) -> int:
 
 def _alias_key(alias: dict) -> tuple:
     return ("address", alias["address"]) if alias.get("address") else ("name", str(alias.get("name", "")).casefold())
+
+
+SAME_PERSON = "same-person:"   # the key of a question whether two people are one (0.39): the names or addresses
+SAME_YES, SAME_NO = "是", "不是"  # that looked alike, one of each; answered 是, they are merged; 不是, never asked again
+
+
+def same_person_key(a: tuple, b: tuple) -> str:
+    """The matter of 「是不是同一个人」 for these two alias keys, the same whichever comes first."""
+    return SAME_PERSON + json.dumps(sorted([list(a), list(b)]), ensure_ascii=False)
 
 
 def _entity_row(row: dict, notes: int) -> dict:
@@ -781,7 +803,11 @@ class Memory:
                ref: str | None = None, happened_at: str | None = None, sensitive: list[str] | None = None,
                now: str | None = None) -> int:
         """What happened, at once. `sensitive` names the kinds of sensitive context in it (sensitive_kinds());
-        secrets and credentials are not written at all (never_kept(), the tool's check)."""
+        secrets and credentials are not written at all (never_kept(), the tool's check). Returns the record's id; 0
+        when the user stopped the memory learning from this tool (stopped(), 0.38): nothing is written, and the tool
+        carries on as before."""
+        if self._is_stopped():
+            return 0
         return self._insert(self.tool, speaker, kind, text, topic=topic, data=data, ref=ref, happened_at=happened_at,
                             sensitive=sensitive, now=now)
 
@@ -945,6 +971,8 @@ class Memory:
         it is about health, legal disputes, religion or politics (only the user's word). It is
         never asked about. `about` is kept in the note's `data`, no longer weighed. `data` holds a note's structured fields (a habit's
         {account, sender, action}, 0.18)."""
+        if self._is_stopped():                 # the user stopped learning from this tool (0.38)
+            return None
         if not cites:
             raise ValueError("an inferred note must cite the records it rests on")
         self._speakers(cites)
@@ -1091,7 +1119,10 @@ class Memory:
         supersedes the old one (a new job title replaces the old). Nothing the user rejected comes back; the same
         understanding again gains evidence, and a guess takes effect once its evidence bears it out. Returns the
         note, or None if rejected. Sensitive context (marked here or in what it rests on) only counts when the
-        user said or confirmed it (ADR 0004), so it waits for them like a guess."""
+        user said or confirmed it (ADR 0004), so it waits for them like a guess. Nothing (None) from a tool the user
+        stopped the memory learning from (0.38)."""
+        if self._is_stopped():
+            return None
         if not cites:
             raise ValueError("an inferred note must cite the records it rests on")
         if self._speakers(cites) != {"user"}:
@@ -1158,6 +1189,8 @@ class Memory:
                                 (nid, row["kind"], row["topic"], nid))
 
     def add_cites(self, nid: int, record_ids: list[int]) -> None:
+        if self._is_stopped():
+            return
         if record_ids:
             self._speakers(record_ids)
         with self._lock, self.db:
@@ -1442,6 +1475,18 @@ class Memory:
         return {"records": before[0] - after[0], "notes": before[1] - after[1]}
 
     # ---- sensitive context: read only with the user's leave (top-level ADR 0004) --------------------------
+    def stopped(self) -> list[dict]:
+        """The tools the user stopped the memory learning from (0.38): [{"tool", "at"}]. A tool may look, to spare
+        work nobody keeps; its writes are refused either way."""
+        with self._lock:
+            return [dict(r) for r in self.db.execute("SELECT tool, at FROM stopped ORDER BY tool")]
+
+    def _is_stopped(self) -> bool:
+        if self.tool == KEEPER:
+            return False
+        with self._lock:
+            return self.db.execute("SELECT 1 FROM stopped WHERE tool=?", (self.tool,)).fetchone() is not None
+
     def allowed(self) -> list[str]:
         """Every kind (ADR 0013; before 0.23 a tool read a kind of sensitive context only with the user's leave)."""
         return sorted(SENSITIVE_KINDS)
@@ -1542,6 +1587,8 @@ class Memory:
                 self.revise(nid, text, sensitive=sensitive_kinds(text), now=now)
             else:
                 self.later(nid, now=now)
+        elif a["kind"] == "question" and choice == "answer" and str(a.get("key") or "").startswith(SAME_PERSON):
+            self._same_person(a, text, now)
         elif a["kind"] == "question" and choice == "answer":
             self.answer(aid, text or "", now=now)
         elif a["kind"] == "question" and choice == "later":   # a question of the memory's own, put off
@@ -1559,6 +1606,30 @@ class Memory:
                     self.db.execute("UPDATE asks SET status='never' WHERE id=?", (aid,))
         else:
             raise ValueError(f"not an answer to this: {choice}")
+
+    def _same_person(self, a: dict, text: str | None, now: str | None) -> None:
+        """「是不是同一个人」 answered (0.39): 是 merges the two, the one with more behind it staying (as the user would
+        on the person's page); 不是 is kept as their word and the pair is never asked again. Either way the answer is a
+        statement under the question, like any of the memory's own."""
+        said = " ".join(str(text or "").split())
+        if said not in (SAME_YES, SAME_NO):
+            raise ValueError(f"答「{SAME_YES}」或「{SAME_NO}」")
+        keys = [tuple(k) for k in json.loads(a["key"][len(SAME_PERSON):])]
+        self.answer(a["id"], said, now=now)
+        if said == SAME_NO:
+            with self._lock, self.db:
+                self.db.execute("UPDATE asks SET status='never' WHERE id=?", (a["id"],))
+            return
+        who = [self._person_with(k) for k in keys]
+        if None in who or who[0]["id"] == who[1]["id"]:
+            return                                   # one went, or they are one already
+        keep, other = sorted(who, key=lambda e: (sum(len(x.get("notes") or []) + len(x.get("records") or [])
+                                                     for x in e["aliases"]), -e["id"]), reverse=True)
+        self.merge_people(keep["id"], other["id"], now=now)
+
+    def _person_with(self, key: tuple) -> dict | None:
+        """The person (active or a guess) going by this name or address."""
+        return next((e for e in self.entities(kind="person") if key in {_alias_key(x) for x in e["aliases"]}), None)
 
     def dismiss(self, aid: int, *, now: str | None = None) -> None:
         """The user does not want to be asked this: a receipt, and the question is closed."""
@@ -1958,6 +2029,8 @@ class WholeMemory(Memory):
                     if not _worth_a_person(addr, c):
                         continue
                     eid = new(c["name"] or addr)
+                elif _listish(addr, c) and not any(k in pinned for k in keys) and not ents.get(eid, {}).get("decided_at"):
+                    continue                          # seen as a person before LISTISH knew it: no longer (0.36.4)
                 for k in keys:
                     by_key.setdefault(k, eid)
                 groups.setdefault(eid, {"facts": [], "contacts": []})["contacts"].append((addr, c))
@@ -2114,8 +2187,10 @@ class WholeMemory(Memory):
         """Not a person of the user's (a mailing list, a shop): kept as not one, so it does not come back; its
         names are struck as terms."""
         self._pin(eid, self._keys_of(eid), status="rejected", now=now)
-        for (nid,) in self.db.execute("SELECT id FROM notes WHERE entity=? AND kind='term' AND status IN"
-                                      " ('active', 'proposed', 'observed')", (_int(eid),)).fetchall():
+        with self._lock:
+            terms = [r[0] for r in self.db.execute("SELECT id FROM notes WHERE entity=? AND kind='term' AND status IN"
+                                                   " ('active', 'proposed', 'observed')", (_int(eid),))]
+        for nid in terms:
             self.reject(nid, now=now)
 
     def forget_person(self, eid: int) -> dict:
@@ -2384,6 +2459,21 @@ class WholeMemory(Memory):
             row = self.db.execute("SELECT why FROM grants WHERE tool=? AND category=?", (tool, kind)).fetchone()
             self.db.execute("INSERT OR REPLACE INTO grants (tool, category, status, why, at) VALUES (?,?,?,?,?)",
                             (tool, kind, status, row[0] if row else None, _now(now)))
+
+    def stop_learning(self, tool: str, *, now: str | None = None) -> None:
+        """The user stopped the memory learning from a tool (设置, 0.38): from now on what it writes is not kept
+        (record() returns 0, propose() and conclude() None). What it already wrote stays, until forgotten
+        (forget_tool); what the user says through it is theirs and still kept (state, decisions, answers). Only the
+        memory's own, never itself; libraries before 0.38 do not know the list and still write."""
+        if not tool or tool == KEEPER:
+            raise ValueError("the memory's own is not stopped")
+        with self._lock, self.db:
+            self.db.execute("INSERT OR IGNORE INTO stopped (tool, at) VALUES (?, ?)", (tool, _now(now)))
+
+    def resume_learning(self, tool: str) -> None:
+        """The user lets the memory learn from a tool again."""
+        with self._lock, self.db:
+            self.db.execute("DELETE FROM stopped WHERE tool=?", (tool,))
 
     def sources(self) -> list[dict]:
         """Which tools wrote into the memory, and how much: [{"tool", "records", "notes"}]."""

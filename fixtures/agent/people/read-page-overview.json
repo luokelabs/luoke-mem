@@ -19,144 +19,283 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
-                      "t2",
-                      "t3",
-                      "t4",
-                      "d5",
-                      "t6",
-                      "t7",
-                      "t8",
-                      "t9",
-                      "t10",
-                      "t11",
-                      "t12",
-                      "t13",
-                      "t14",
-                      "t15",
-                      "t16",
-                      "d17",
+                      "t1",
+                      "i8",
+                      "i15",
+                      "d16",
+                      "t17",
                       "t18",
                       "t19",
-                      "t20",
-                      "r22"
+                      "r23"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "概览",
-                    "variant": "h4"
+                    "id": "t1",
+                    "text": "最近了解到的",
+                    "variant": "caption"
                   },
                   {
                     "component": "Text",
                     "id": "t2",
-                    "text": "记下了 7 条，有 1 条猜测等你确认。"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t3",
-                    "text": "还没有归纳过，会在你不用电脑时进行。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t4",
-                    "text": "关于你 2 · 常用说法 5",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d5"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t6",
-                    "text": "最近记下的（没问你就记下的，不对就在「记下的」里点「不对」）",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t7",
-                    "text": "林晓"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t8",
-                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t9",
-                    "text": "Lei Wang"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t10",
-                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t11",
-                    "text": "Wang Lei"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t12",
-                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t13",
-                    "text": "王磊"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t14",
-                    "text": "常用说法 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t15",
                     "text": "合作方：Wang Lei（wanglei@corp.example）"
                   },
                   {
                     "component": "Text",
-                    "id": "t16",
-                    "text": "关于你 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "id": "t3",
+                    "text": "关于你 · 11月5日",
                     "variant": "caption"
                   },
                   {
-                    "component": "Divider",
-                    "id": "d17"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t18",
-                    "text": "最近 14 天各应用记下的",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t19",
-                    "text": "邮件助手：6 条"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t20",
-                    "text": "螺壳记忆：1 条"
+                    "children": [
+                      "t2",
+                      "t3"
+                    ],
+                    "component": "Column",
+                    "id": "c4"
                   },
                   {
                     "action": {
                       "event": {
-                        "context": {},
-                        "name": "mem_open"
+                        "context": {
+                          "note": 2,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b5-label",
+                    "component": "Button",
+                    "id": "b5",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b5-icon",
+                      "b5-text"
+                    ],
+                    "component": "Row",
+                    "id": "b5-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b5-icon",
+                    "name": "x"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b5-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "2"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b6-label",
+                    "component": "Button",
+                    "id": "b6",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b6-icon",
+                      "b6-text"
+                    ],
+                    "component": "Row",
+                    "id": "b6-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b6-icon",
+                    "name": "eye"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b6-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b5",
+                      "b6"
+                    ],
+                    "component": "Row",
+                    "id": "r7"
+                  },
+                  {
+                    "children": [
+                      "c4",
+                      "r7"
+                    ],
+                    "component": "Row",
+                    "id": "i8",
+                    "justify": "spaceBetween"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t9",
+                    "text": "同事：王磊（wanglei@corp.example）"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t10",
+                    "text": "关于你 · 11月5日",
+                    "variant": "caption"
+                  },
+                  {
+                    "children": [
+                      "t9",
+                      "t10"
+                    ],
+                    "component": "Column",
+                    "id": "c11"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 1,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b12-label",
+                    "component": "Button",
+                    "id": "b12",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b12-icon",
+                      "b12-text"
+                    ],
+                    "component": "Row",
+                    "id": "b12-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b12-icon",
+                    "name": "x"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b12-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "args": {
+                            "id": "1"
+                          },
+                          "page": "item"
+                        },
+                        "name": "agent.open_page"
+                      }
+                    },
+                    "child": "b13-label",
+                    "component": "Button",
+                    "id": "b13",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b13-icon",
+                      "b13-text"
+                    ],
+                    "component": "Row",
+                    "id": "b13-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b13-icon",
+                    "name": "eye"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b13-text",
+                    "text": "看依据"
+                  },
+                  {
+                    "children": [
+                      "b12",
+                      "b13"
+                    ],
+                    "component": "Row",
+                    "id": "r14"
+                  },
+                  {
+                    "children": [
+                      "c11",
+                      "r14"
+                    ],
+                    "component": "Row",
+                    "id": "i15",
+                    "justify": "spaceBetween"
+                  },
+                  {
+                    "component": "Divider",
+                    "id": "d16"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t17",
+                    "text": "想跟你确认",
+                    "variant": "caption"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t18",
+                    "text": "「Mira」和「Mira Chen」是同一个人吗？"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t19",
+                    "text": "两个称呼，一个里带着另一个。",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "ask": 1,
+                          "choice": "answer",
+                          "text": "是"
+                        },
+                        "name": "mem_reply"
+                      }
+                    },
+                    "child": "b20-text",
+                    "component": "Button",
+                    "id": "b20",
+                    "variant": "primary"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b20-text",
+                    "text": "是"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "ask": 1,
+                          "choice": "answer",
+                          "text": "不是"
+                        },
+                        "name": "mem_reply"
                       }
                     },
                     "child": "b21-text",
@@ -166,14 +305,35 @@
                   {
                     "component": "Text",
                     "id": "b21-text",
-                    "text": "打开整份记忆"
+                    "text": "不是"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "ask": 1,
+                          "choice": "later"
+                        },
+                        "name": "mem_reply"
+                      }
+                    },
+                    "child": "b22-text",
+                    "component": "Button",
+                    "id": "b22"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b22-text",
+                    "text": "以后再说"
                   },
                   {
                     "children": [
-                      "b21"
+                      "b20",
+                      "b21",
+                      "b22"
                     ],
                     "component": "Row",
-                    "id": "r22"
+                    "id": "r23"
                   }
                 ],
                 "surfaceId": "overview"
@@ -193,7 +353,19 @@
     "method": "resources/read",
     "params": {
       "_meta": {
-        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
+              ]
+            }
+          }
+        },
         "io.modelcontextprotocol/clientInfo": {
           "name": "luoke-agent",
           "version": "fixtures"

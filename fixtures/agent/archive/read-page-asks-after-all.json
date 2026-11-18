@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 17,
+    "id": 29,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,59 +19,52 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
-                      "t3",
-                      "d4",
+                      "d3",
+                      "t4",
                       "t5",
                       "t6",
-                      "t7",
-                      "r9",
+                      "r8",
+                      "t9",
                       "t10",
-                      "t11",
-                      "r13",
+                      "r12",
+                      "t13",
                       "t14",
-                      "t15",
-                      "r17"
+                      "r16"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "想问的",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
+                    "id": "t1",
                     "text": "记忆想问你的事和给你的建议，会在「今天」里一件件问你。不想现在答的点「归档」：不算回答，记忆也不会自己再问；想答了，在下面「已归档」里点「放回」，它回到「今天」。",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t3",
+                    "id": "t2",
                     "text": "现在没有想问你的。"
                   },
                   {
                     "component": "Divider",
-                    "id": "d4"
+                    "id": "d3"
                   },
                   {
                     "component": "Text",
-                    "id": "t5",
+                    "id": "t4",
                     "text": "已归档 3 件",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t6",
+                    "id": "t5",
                     "text": "以后某商城的促销邮件都归档？"
                   },
                   {
                     "component": "Text",
-                    "id": "t7",
+                    "id": "t6",
                     "text": "建议 · 11月6日归档",
                     "variant": "caption"
                   },
@@ -87,31 +80,31 @@
                         "name": "mem_archive"
                       }
                     },
-                    "child": "b8-text",
+                    "child": "b7-text",
                     "component": "Button",
-                    "id": "b8",
+                    "id": "b7",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b8-text",
+                    "id": "b7-text",
                     "text": "放回"
                   },
                   {
                     "children": [
-                      "b8"
+                      "b7"
                     ],
                     "component": "Row",
-                    "id": "r9"
+                    "id": "r8"
                   },
                   {
                     "component": "Text",
-                    "id": "t10",
+                    "id": "t9",
                     "text": "「本地大模型」，对吗？"
                   },
                   {
                     "component": "Text",
-                    "id": "t11",
+                    "id": "t10",
                     "text": "想问你 · 11月6日归档",
                     "variant": "caption"
                   },
@@ -127,31 +120,31 @@
                         "name": "mem_archive"
                       }
                     },
-                    "child": "b12-text",
+                    "child": "b11-text",
                     "component": "Button",
-                    "id": "b12",
+                    "id": "b11",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b12-text",
+                    "id": "b11-text",
                     "text": "放回"
                   },
                   {
                     "children": [
-                      "b12"
+                      "b11"
                     ],
                     "component": "Row",
-                    "id": "r13"
+                    "id": "r12"
                   },
                   {
                     "component": "Text",
-                    "id": "t14",
+                    "id": "t13",
                     "text": "「爬山」，对吗？"
                   },
                   {
                     "component": "Text",
-                    "id": "t15",
+                    "id": "t14",
                     "text": "想问你 · 11月6日归档",
                     "variant": "caption"
                   },
@@ -167,22 +160,22 @@
                         "name": "mem_archive"
                       }
                     },
-                    "child": "b16-text",
+                    "child": "b15-text",
                     "component": "Button",
-                    "id": "b16",
+                    "id": "b15",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b16-text",
+                    "id": "b15-text",
                     "text": "放回"
                   },
                   {
                     "children": [
-                      "b16"
+                      "b15"
                     ],
                     "component": "Row",
-                    "id": "r17"
+                    "id": "r16"
                   }
                 ],
                 "surfaceId": "asks"
@@ -197,7 +190,7 @@
     }
   },
   "request": {
-    "id": 17,
+    "id": 29,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

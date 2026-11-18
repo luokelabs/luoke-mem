@@ -45,11 +45,12 @@ def outbox_uri(accessory: str) -> str:
 class ToolError(Exception):
     """工具执行不了：给用户看的一句话 + 原因码（not_ready、needs_setup、stale、failed……），可以带一张替换的卡片。"""
 
-    def __init__(self, code: str, message: str, card: Optional[list] = None):
+    def __init__(self, code: str, message: str, card: Optional[list] = None, reason: Optional[str] = None):
         super().__init__(message)
         self.code = code
         self.message = message
         self.card = card
+        self.reason = reason       # finer than code, for a window that writes its own words (luoke-mem 0.44)
 
 
 ToolFn = Callable[[Dict[str, Any], Dict[str, Any]], Dict[str, Any]]
@@ -178,7 +179,7 @@ class ToolServer:
         try:
             out = tool["fn"](args, meta)
         except ToolError as e:
-            return _result(rid, _tool_error(e.code, e.message, e.card))
+            return _result(rid, _tool_error(e.code, e.message, e.card, e.reason))
         if not isinstance(out, dict) or not isinstance(out.get("text"), str) or not out["text"]:
             raise TypeError("工具函数要返回带 text 的 dict")
         structured = {k: v for k, v in out.items() if k != "text"}
@@ -217,8 +218,10 @@ def _valid_user_action(v: Any) -> bool:
     return isinstance(v, dict) and all(isinstance(v.get(k), str) and v[k] for k in ("surfaceId", "componentId", "at"))
 
 
-def _tool_error(code: str, message: str, card: Optional[list] = None) -> dict:
+def _tool_error(code: str, message: str, card: Optional[list] = None, reason: Optional[str] = None) -> dict:
     structured: Dict[str, Any] = {"code": code}
+    if reason:
+        structured["reason"] = reason
     if card is not None:
         structured["card"] = card
     return {"content": [{"type": "text", "text": message}], "structuredContent": structured, "isError": True}

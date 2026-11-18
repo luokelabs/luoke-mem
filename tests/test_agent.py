@@ -98,27 +98,26 @@ class AgentTests(unittest.TestCase):
         fact = mail.propose("fact", "某书店的会员", cites=[r], topic="机构:某书店", now=at)
         mail.close()
         page = json.dumps(self.read("page/guesses"), ensure_ascii=False)
-        self.assertNotIn("某书店的会员", page)
-        self.assertIn("另有 1 条", page)
+        self.assertNotIn("某书店的会员", page)                                 # gathering evidence: not listed (0.37)
         self.assertEqual(self.read("summary")["count"], 0)
         with WholeMemory(self.path, regrade=False) as w:
             aid = w.ask("question", "「某书店的会员」，现在还是这样吗？", "以前常收到它的邮件，最近少了。", about_note=fact,
                         about_kind="fact", answer={"type": "choice", "options": ["对", "不对"]}, now=at)
         page = json.dumps(self.read("page/guesses"), ensure_ascii=False)
         self.assertIn("某书店的会员", page)
-        self.assertNotIn("另有", page)
-        self.assertEqual(self.read("summary")["count"], 1)
+        self.assertIn("待确认", page)
+        self.assertEqual(self.read("summary")["count"], 1)                    # one to settle on the overview
         res = self.call("mem_archive", {"op": "archive", "asks": [aid]}, click("asks"))
         self.assertEqual(res["content"][0]["text"], "归档了。不算回答，记忆也不会自己再问。")
         page = json.dumps(self.read("page/guesses"), ensure_ascii=False)     # 归档 (0.34): the guess still waits
         self.assertIn("某书店的会员", page)
-        self.assertNotIn("另有", page)
-        self.assertEqual(self.read("summary")["count"], 1)
+        self.assertEqual(self.read("summary")["count"], 0)                    # ... but not on the overview
 
     def test_a_memory_that_cannot_be_read_says_why(self):
         with open(self.path, "wb") as f:
             f.write(b"not a database, not at all" * 100)
-        self.assertEqual(self.read("summary"), {"count": 0, "text": "记忆文件读不了，可能坏了。"})
+        self.assertEqual(self.read("summary"), {"count": 0, "text": "记忆文件读不了，可能坏了。", "state": "not_ready",
+                                                "problem": "broken"})
         res = self.call("mem_note", {"note": 1, "op": "confirm"})
         self.assertEqual((res["structuredContent"]["code"], res["content"][0]["text"]), ("not_ready", "记忆文件读不了，可能坏了。"))
         os.remove(self.path)
@@ -127,7 +126,8 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(self.read("summary")["text"], "记忆文件旁边有符号链接，为了安全没有打开。")
 
     def test_no_memory_yet_answers_empty_and_creates_none(self):
-        self.assertEqual(self.read("summary"), {"count": 0, "text": "还没有记下什么。"})
+        self.assertEqual(self.read("summary"), {"count": 0, "text": "还没有记下什么。", "state": "not_ready",
+                                                "problem": "empty"})
         self.assertEqual(self.read("luoke://luoke-mem/outbox"), {"items": []})
         for pid, _ in agent.PAGES:
             self.assertEqual(a2ui.validate(self.read(f"page/{pid}")), [], pid)
@@ -137,7 +137,9 @@ class AgentTests(unittest.TestCase):
 
     def test_the_pages_and_the_outbox_say_what_is_there(self):
         ids = self.seed()
-        self.assertEqual(self.read("summary"), {"count": 1, "text": "记下了 1 条，有 1 条猜测等你确认。"})
+        self.assertEqual(self.read("summary"), {"count": 2, "text": "最近没有新了解到的。", "state": "quiet", "kept": 1,
+                                                "pending": 1})   # no totals (§18.1); 对吗
+        # about an interest is not counted: it waits on 全部记忆 (§18.3)
         pages = {pid: self.read(f"page/{pid}") for pid, _ in agent.PAGES}
         for pid, messages in pages.items():
             self.assertEqual(a2ui.validate(messages), [], pid)
@@ -145,7 +147,8 @@ class AgentTests(unittest.TestCase):
         words = lambda ms: json.dumps(ms, ensure_ascii=False)  # noqa: E731
         self.assertIn("本地大模型", words(pages["guesses"]))
         self.assertIn("在读博士", words(pages["kept"]))
-        self.assertIn("邮件助手：记录 1 条", words(pages["sources"]))
+        self.assertIn("从发出的邮件里学。", words(pages["settings"]))
+        self.assertIn("记住的事 1 条", words(pages["settings"]))
         items = {i["id"]: i for i in self.read("outbox")["items"]}
         self.assertEqual(set(items), {f"ask/{ids[k]}" for k in ("q", "own", "hint")})
         for item in items.values():
@@ -165,27 +168,32 @@ class AgentTests(unittest.TestCase):
                            ("mem_forget_tool", {"tool": "luoke-mail", "sure": True}), ("mem_forget_all", {"confirm": "清空"})):
             res = self.call(name, args, meta=META)
             self.assertEqual((res["isError"], res["structuredContent"]["code"]), (True, "needs_user_action"), name)
-        self.assertEqual(self.read("summary")["count"], 1)
+        self.assertEqual(self.read("summary")["count"], 2)
 
     def test_answering_a_card_settles_it_and_takes_it_off(self):
         ids = self.seed()
         res = self.call("mem_reply", {"ask": ids["q"], "choice": "revise", "text": "验证码 834921"}, click(f"ask-{ids['q']}"))
         self.assertEqual((res["isError"], res["content"][0]["text"]), (True, agent.NOT_KEPT))    # the card stays
+        self.assertEqual(res["structuredContent"]["reason"], "secret")                         # 0.44: the reason as a code
         self.assertIn(f"ask/{ids['q']}", [i["id"] for i in self.read("outbox")["items"]])
         res = self.call("mem_reply", {"ask": ids["q"], "choice": "revise", "text": ["本地部署的大模型"]}, click(f"ask-{ids['q']}"))
         self.assertEqual((res["content"][0]["text"], res["structuredContent"]["done"]), ("改好了。", True))
+        self.assertEqual({k: res["structuredContent"][k] for k in ("result", "stale", "answer")},  # 0.44: what was done
+                         {"result": "revise", "stale": False, "answer": "本地部署的大模型"})
         self.assertEqual(a2ui.validate([{"version": "v0.9", "createSurface": {"surfaceId": f"ask-{ids['q']}",
                                                                               "catalogId": a2ui.AGENT_CATALOG}}]
                                        + res["structuredContent"]["card"]), [])
         res = self.call("mem_reply", {"ask": ids["q"], "choice": "yes"}, click(f"ask-{ids['q']}"))
         self.assertEqual((res["content"][0]["text"], res["structuredContent"]["done"]), (agent.CHANGED, True))
+        self.assertEqual((res["structuredContent"]["result"], res["structuredContent"]["stale"]), ("changed", True))
         res = self.call("mem_reply", {"ask": ids["own"], "choice": "answer", "text": ["系统"]}, click(f"ask-{ids['own']}"))
         self.assertEqual(res["content"][0]["text"], "记下了。")
         res = self.call("mem_reply", {"ask": ids["hint"], "choice": "yes"}, click(f"ask-{ids['hint']}"))
         self.assertEqual(res["structuredContent"]["code"], "invalid")                         # not an answer to a suggestion
         res = self.call("mem_reply", {"ask": ids["hint"], "choice": "later"}, click(f"ask-{ids['hint']}"))
-        self.assertEqual(res["structuredContent"]["code"], "invalid")
-        self.call("mem_reply", {"ask": ids["hint"], "choice": "never"}, click(f"ask-{ids['hint']}"))
+        self.assertEqual((res["structuredContent"]["code"], res["structuredContent"]["reason"]), ("invalid", "unknown"))
+        res = self.call("mem_reply", {"ask": ids["hint"], "choice": "never"}, click(f"ask-{ids['hint']}"))
+        self.assertEqual(res["structuredContent"]["result"], "never")
         self.assertEqual(self.read("outbox"), {"items": []})
         kept = json.dumps(self.read("page/kept"), ensure_ascii=False)
         self.assertIn("本地部署的大模型", kept)
@@ -205,7 +213,7 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(a2ui.validate(page), [])
         self.assertIn("已归档 1 件", words(page))
         self.assertIn("全部归档（2 件）", words(page))
-        self.assertEqual(self.read("summary")["count"], 1)                   # the guesses, as before
+        self.assertEqual(self.read("summary")["count"], 1)                   # what is still open, not the 对吗
         res = self.call("mem_archive", {"op": "archive", "asks": [ids["q"], ids["own"]]}, META)
         self.assertEqual(res["structuredContent"]["code"], "needs_user_action")
         res = self.call("mem_archive", {"op": "archive", "asks": [ids["q"], ids["own"]]}, click("asks"))
@@ -262,7 +270,8 @@ class AgentTests(unittest.TestCase):
         res = self.call("mem_note", {"note": ids["kept"], "op": "forget"}, click("kept"))
         self.assertEqual(res["structuredContent"]["code"], "invalid")                 # the box on the page not ticked
         self.call("mem_note", {"note": ids["kept"], "op": "forget", "sure": True}, click("kept"))
-        self.assertEqual(self.read("summary"), {"count": 0, "text": "还没有记下什么。"})
+        self.assertEqual(self.read("summary"), {"count": 2, "text": "还没有记下什么。", "state": "empty", "kept": 0,
+                                                "pending": 0})   # two questions still open
 
     def test_forgetting_a_tool_or_everything_asks_to_be_sure(self):
         self.seed()
@@ -296,7 +305,7 @@ class AgentTests(unittest.TestCase):
                               "2026-11-06T10:00:00"], input=line.encode(), capture_output=True, check=True,
                              cwd=os.path.dirname(HERE)).stdout
         reply = json.loads(out)
-        self.assertEqual((reply["id"], json.loads(reply["result"]["contents"][0]["text"])["count"]), (7, 1))
+        self.assertEqual((reply["id"], json.loads(reply["result"]["contents"][0]["text"])["count"]), (7, 2))
 
 
 if __name__ == "__main__":

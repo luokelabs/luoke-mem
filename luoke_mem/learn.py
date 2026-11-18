@@ -21,7 +21,8 @@ import time
 
 from . import fit, prompt_files
 from .hub import Hub, HubError, Stop
-from .memory import ACTION_NAMES, AUTO_ACTIONS, CATEGORY_NAMES, GRADES, KEEPER, WITHDRAW_ASKS, _day, _int, action_name, KIND_NAMES, WholeMemory, _days, _same, ask_reason
+from .memory import (ACTION_NAMES, AUTO_ACTIONS, CATEGORY_NAMES, GRADES, KEEPER, SAME_PERSON, WITHDRAW_ASKS, _alias_key,
+                     _day, _int, action_name, KIND_NAMES, WholeMemory, _days, _same, ask_reason, same_person_key)
 from .sensitive import never_kept
 
 TASK = "typing"                     # the hub task luoke-mem.typing (luoke-core V1 §8)
@@ -54,7 +55,17 @@ ok okay yes no hi hello thanks thank please sorry good great nice cool fine sure
 the and for with this that from have will what when where which about there their your yours here
 test tests code data file files bug fix fixed issue issues update updates version build run running start
 done todo note notes doc docs page app api model user users server client config setting settings
+ipad iphone ipod imac mac macbook macmini airpods applewatch watch wifi wi-fi bluetooth usb usb-c type-c hdmi
+ios ipados macos android windows linux pdf ppt pptx docx xls xlsx csv png jpg jpeg gif mp3 mp4 apps email emails
 """.split())
+# what a voice hotword or a name of the user's need not be (0.36.4): a short run of capitals,
+# an abbreviation like UI, RMB, PDF (devices and everyday tech words are in COMMON_WORDS)
+ABBREVIATION = re.compile(r"[A-Z]{2,4}s?")
+
+
+def everyday(text: str) -> bool:
+    """An everyday word, a device or an abbreviation: never a term of the user's."""
+    return "".join(text.lower().split()) in COMMON_WORDS or ABBREVIATION.fullmatch(text.strip()) is not None
 MIN_SEGMENTS = 2                    # an interest rests on two segments at least before it is even a guess (luoke-mem#2)
 # Names (0.30, voice hotwords): what the speech model gets wrong is people's names and English names of products,
 # projects and tools. A name of the user's people comes from their own mail (WholeMemory.link_people); an English
@@ -282,7 +293,7 @@ def _term(whole: WholeMemory, text: str, blocked: list[str], now: str, moved: in
     this user's feedback moved the bar (fit). `data` goes with the note ({"sort": "name"} for an English name), and
     `most` is how long it may be."""
     if (not (TERM_CHARS[0] <= len(text) <= most) or never_kept(text) or any(_same(text, b) for b in blocked)
-            or "".join(text.lower().split()) in COMMON_WORDS):
+            or everyday(text)):
         _drop_candidate(whole, "term", text)
         return "blocked"
     found = [r for r in _lately(_typed(whole, containing=text), now) if _times(r["text"], text)]
@@ -397,7 +408,7 @@ def learn(whole: WholeMemory, hub: Hub, *, force: bool = False, now: float | Non
 
 # ---- rumination (ADR 0012): no model; what the memory thinks over between runs --------------------------------
 STALE_DAYS = 90                    # an interest or term of luoke-mem's with nothing newer than this goes back to a guess
-QUESTIONS_PER_DAY, SUGGESTIONS_PER_DAY = 2, 3     # testing limits; the agent counts too
+ASKS_PER_DAY = 3                   # questions and suggestions together, a day at most (UI spec v2 §18.1, 0.37)
 ASK_FOR_DAYS = 14                  # what is on the list expires after this
 CLEARS_DAYS, MIN_CLEARS = 30, 2    # a sender the user cleared out themselves this often lately: suggest unsubscribing
 SAME_DOING = 600                   # seconds: a suggestion changed and carried out within them is done once
@@ -410,15 +421,17 @@ def ruminate(whole: WholeMemory, now: float | None = None) -> dict:
     """Think over what is known (ADR 0012), in the idle job, without the model:
     - demote: luoke-mem's interests and terms the user never took a stand on, with no evidence newer than
       STALE_DAYS, go back to a guess (likely -> guess);
-    - ask: the guesses most worth it (_worth_asking: a habit only done by hand, a typing topic a day short, an
-      institution's fact whose letters have gone quiet or now say otherwise), never sensitive ones -- with a real
-      reason, at most QUESTIONS_PER_DAY a day;
+    - ask: what only the user can answer (_worth_asking: an institution's fact whose letters have gone quiet or now
+      say otherwise), never sensitive ones -- with a real reason; the other guesses wait on 全部记忆 (0.37);
     - habits (ADR 0012 amendment): from what the user did in luoke-mail -- changed its suggestion
       (mail-override), or archived, binned, marked by hand there or elsewhere (mail-acted) -- the same thing for one
       sender and kind of mail (category) MIN_HABIT times: a habit with {account, sender, category, action}, graded
       by the table; undoing what a habit did by itself (mail-undo-auto) sends it back to a guess;
-    - suggest: from what the user does over and over, with its evidence, at most SUGGESTIONS_PER_DAY a day; a habit
+    - same person (0.39): two people the memory keeps apart whose names look alike (one inside the other) or whose
+      addresses are the same before the @: 「是同一个人吗？」, after the questions about notes (_same_people);
+    - suggest: from what the user does over and over, with its evidence; a habit
       that could run by itself is offered ("以后都这样？") as soon as it is seen, and yes makes it the user's (sure, `auto`).
+    Questions first, then suggestions, ASKS_PER_DAY a day at most together (UI spec v2 §18.1, 0.37).
     It only proposes: what a suggestion would do, a tool does with the user's say.
     Returns counts; `rumination.last` keeps them for the page."""
     now = time.time() if now is None else now
@@ -430,20 +443,29 @@ def ruminate(whole: WholeMemory, now: float | None = None) -> dict:
     made = _made_today(whole, at)
     with whole._lock:
         had = {r[0] for r in whole.db.execute("SELECT id FROM asks").fetchall()}   # ask() returns an open one as it is
-    room = QUESTIONS_PER_DAY - made.get("question", 0)
+    room = ASKS_PER_DAY - made.get("question", 0) - made.get("suggestion", 0)
     worth = _worth_asking(whole, at)
     _withdraw_unworthy(whole, {n["id"] for n in worth}, at)
     for n in worth:
         if room <= 0:
             break
         text = n.get("ask_text") or ASK_TEXTS.get(n["kind"], "「{text}」，对吗？").format(text=n["text"])
-        aid = whole.ask("question", text, n.get("ask_why") or ask_reason(n, n["sources"]),
+        aid = whole.ask("question", text, n.get("ask_why") or ask_reason(n, n.get("sources") or set()),
                         about_note=n["id"], about_kind=n["kind"], rank=n["cites"], key=f"note:{n['id']}",
                         answer={"type": "choice", "options": ["对", "不对", "以前是，现在不是", "以后再说"]}, expires_at=expires, now=at)
         if aid and aid not in had:
             room -= 1
             done["questions"] += 1
-    room = SUGGESTIONS_PER_DAY - made.get("suggestion", 0)
+    pairs = _same_people(whole)
+    _withdraw_pairs(whole, {p["key"] for p in pairs}, at)
+    for p in pairs:
+        if room <= 0:
+            break
+        aid = whole.ask("question", p["text"], p["why"], evidence=p["evidence"], key=p["key"], rank=p["rank"],
+                        answer={"type": "yes_no"}, expires_at=expires, now=at)
+        if aid and aid not in had:
+            room -= 1
+            done["questions"] += 1
     for s in _suggestions(whole, at):
         if room <= 0:
             break
@@ -478,7 +500,7 @@ def _tidy(whole: WholeMemory, at: str) -> int:
             watch.append(n["id"])               # this user keeps saying no to these: under watch, out of the way
         if n["kind"] == "term" and n["status"] == "active" and _inflated(whole, n["text"]):
             back.append(n["id"])                # in effect by a count of its letters inside longer words: a guess again
-        if n["kind"] == "term" and ("".join(n["text"].lower().split()) in COMMON_WORDS
+        if n["kind"] == "term" and (everyday(n["text"])
                                     or (sum(_times(r["text"], n["text"]) for r in _typed(whole, containing=n["text"])) < ASK_TIMES
                                         and '"person"' not in (n["data_json"] or ""))):   # a name: from the mail
             aside.append(n["id"])               # the second: counted inside longer words before 0.26.3
@@ -530,7 +552,8 @@ def _named(text: str, blocked: list[str]) -> bool:
     """Whether a name may be a term: long enough, not a credential, not an everyday word, not struck."""
     most = TERM_CHARS[1] if re.search(r"[\u4e00-\u9fff]", text) else NAME_CHARS
     return (TERM_CHARS[0] <= len(text) <= most and not never_kept(text) and "@" not in text
-            and "".join(text.casefold().split()) not in ENGLISH_COMMON and not any(_same(text, b) for b in blocked))
+            and "".join(text.casefold().split()) not in ENGLISH_COMMON and not everyday(text)
+            and not any(_same(text, b) for b in blocked))
 
 
 def _people(whole: WholeMemory, at: str) -> int:
@@ -681,10 +704,10 @@ def _habits(whole: WholeMemory, at: str) -> int:
             topic += f":{action}:{key}"
         before = whole._same_note("preference", text)
         if "mail-override" in g["topics"]:
-            why = f"邮件助手的建议你 {len(g['ids'])} 次改成了{act}"
+            why = f"邮件助手的建议 {len(g['ids'])} 次被改为{act}"
             nid = whole.conclude("preference", text, g["ids"], topic=topic, why=why, data=data, now=at)
         else:
-            why = f"你 {len(g['ids'])} 次自己把它的邮件{act}"
+            why = f"已手动{act} {len(g['ids'])} 次"
             nid = whole.propose("preference", text, g["ids"], topic=topic, why=why, data=data, now=at)
         after = whole.note(nid) if nid else None
         if after and (not before or before["status"] != after["status"]):
@@ -719,56 +742,31 @@ def _made_today(whole: WholeMemory, at: str) -> dict:
                                      " GROUP BY kind", (at[:10],)).fetchall())
 
 
-KIND_PURPOSES_SHORT = {"interest": "邮件助手挑订阅精选时会优先这个话题"}
-ASK_FRESH_DAYS = 180                       # a guess asked about rests on something from the last half year
 
 
 RECHECK_DAYS = 90                   # an institution's letters older than this: only the user knows if it still holds
 
 
 def _worth_asking(whole: WholeMemory, at: str | None = None) -> list:
-    """What is worth asking, newest evidence first, the hand-done habits and near ones before the rest:
-    - a guess none of what it rests on could ever bear out by itself -- a habit only in what the user did by hand;
-    - a topic from typing one day short of taking effect: asked a little early (ADR 0015); a term never is: it
-      only ranks candidates, a wrong one costs next to nothing, it comes in by itself and can be struck on the page;
-    - a fact about an institution with much evidence whose letters have gone quiet, or a confirmed one the letters
-      now word differently: whether it still holds, which only the user knows.
-    Not: what mail shows at a glance with no doubt about now, dislikes, the digest's taste, sensitive ones, what
-    was seen only long ago."""
+    """What is worth asking, newest evidence first: only what the user alone can answer (UI spec v2 §18.3, 0.37) --
+    a fact about an institution with much evidence whose letters have gone quiet, or a confirmed one the letters now
+    word differently: whether it still holds.
+    Not (0.37): a guess that is only the user's to confirm (a habit done by hand, an interest): it waits on
+    全部记忆 as 待确认; a topic from typing a day short of taking effect: it comes in by itself; a term: the input
+    method keeps those. Never: dislikes, the digest's taste, sensitive ones, what was seen only long ago."""
     from .memory import EVIDENCE, _inst
     at = at or time.strftime("%Y-%m-%d %H:%M:%S")
     with whole._lock:
         rows = [dict(r) for r in whole.db.execute(
             "SELECT n.*, COUNT(c.record_id) AS cites FROM notes n LEFT JOIN cites c ON c.note_id=n.id"
-            " WHERE n.sensitive IS NULL AND ((n.status='proposed' AND n.kind IN ('interest', 'preference', 'term'))"
-            " OR (n.status IN ('proposed', 'observed', 'active') AND n.kind='fact'))"
+            " WHERE n.sensitive IS NULL AND n.status IN ('proposed', 'observed', 'active') AND n.kind='fact'"
             " GROUP BY n.id ORDER BY cites DESC, n.formed_at DESC")]
-        for n in rows:
-            n["sources"] = {r[0] for r in whole.db.execute("SELECT DISTINCT r.topic FROM cites c JOIN records r ON"
-                                                           " r.id=c.record_id WHERE c.note_id=? AND r.speaker='user'", (n["id"],))}
     out = []
-    moved = fit.standing(whole)
     for n in rows:
         n["fresh"] = whole._fresh(n["id"])
         if not n["fresh"]:
             continue
-        if n["kind"] in ("interest", "preference") and _days(n["fresh"], at) <= ASK_FRESH_DAYS:
-            if not n["sources"] & set(GRADES.get(n["kind"]) or {}) and not _offered(n):
-                n["order"] = 2
-                out.append(n)
-            elif n["tool"] == KEEPER and n["sources"] == {COMMIT}:
-                with whole._lock:
-                    days = {r["day"] for r in _lately([{"day": r[0][:10]} for r in whole.db.execute(
-                        "SELECT r.happened_at FROM cites c JOIN records r ON r.id=c.record_id WHERE c.note_id=?",
-                        (n["id"],))], at)}
-                if moved.get(f"{n['kind']}:typing", 0) > 0:
-                    continue                      # this user keeps saying no to these: they gather evidence unasked
-                if len(days) >= max(2, MIN_DAYS + moved.get(f"{n['kind']}:typing", 0)) - 1:   # a day short: a little early
-                    n["order"] = 2
-                    n["ask_why"] = (f"这几天打字常谈到「{n['text']}」，"
-                                    f"再多一天就会直接记下。确认后，{KIND_PURPOSES_SHORT.get(n['kind'], '')}。")
-                    out.append(n)
-        elif n["kind"] == "fact" and _inst(n.get("topic")):
+        if _inst(n.get("topic")):
             d = json.loads(n.get("data_json") or "null") or {}
             if n["decided_at"] and d.get("newer"):             # confirmed, but the letters say otherwise now
                 n["order"] = 1
@@ -792,13 +790,6 @@ def _worth_asking(whole: WholeMemory, at: str | None = None) -> list:
     return sorted(out, key=lambda n: (n["order"], n["fresh"][:7], n["cites"]), reverse=True)
 
 
-def _offered(n: dict) -> bool:
-    """A habit that could run by itself is offered as a suggestion ("以后都这样？"), not asked as a question too."""
-    try:
-        d = json.loads(n.get("data_json") or "null") or {}
-    except ValueError:
-        d = {}
-    return n["kind"] == "preference" and d.get("action") in AUTO_ACTIONS and bool(d.get("sender"))
 
 
 def _withdraw_unworthy(whole: WholeMemory, worth: set, at: str) -> None:
@@ -810,6 +801,72 @@ def _withdraw_unworthy(whole: WholeMemory, worth: set, at: str) -> None:
                                                f" ({','.join('?' * len(worth)) or 'NULL'})", sorted(worth))]
     for aid in open_:
         whole.withdraw(aid, now=at)
+
+
+_HAN = re.compile(r"[\u3400-\u9fff]")
+LOCAL_MIN = 4                      # the part of an address before the @, at least this long to say two are alike
+SAME_MORE = 3                      # a Chinese name inside another, this many characters more at most (王磊 / 王磊老师)
+
+
+def _alike_names(a: str, b: str) -> bool:
+    """Two names that may be one person's: a Chinese name and the same with a little more (王磊, 王磊老师); English
+    names where the words of one are among the other's (Frank, Frank Lou; Lou Frank). Equal names are one person
+    already (link_people)."""
+    x, y = sorted((" ".join(a.casefold().split()), " ".join(b.casefold().split())), key=len)
+    if not x or x == y:
+        return False
+    if _HAN.search(x):
+        return len(x) >= 2 and y.startswith(x) and len(y) - len(x) <= SAME_MORE
+    words_x, words_y = set(re.findall(r"[a-z]+", x)), set(re.findall(r"[a-z]+", y))
+    return bool(words_x) and words_x <= words_y and any(len(w) >= 3 for w in words_x)
+
+
+def _same_people(whole: WholeMemory) -> list:
+    """Two people the memory could not tell are one (0.39): names alike (_alike_names), or the same address before
+    the @ at two places (wanglei@ at work and at home). Only the user knows: ask. Each pair once, by the names or
+    addresses that look alike (same_person_key); one the user said 不是 to is never asked again (ask: never)."""
+    people = whole.entities(kind="person")
+    out, seen = [], set()
+    for i, a in enumerate(people):
+        for b in people[i + 1:]:
+            hit = None
+            for x in a["aliases"]:
+                for y in b["aliases"]:
+                    if x.get("name") and y.get("name") and _alike_names(x["name"], y["name"]):
+                        hit = (x, y, "两个称呼，一个里带着另一个。")
+                    elif x.get("address") and y.get("address"):
+                        lx, _, dx = x["address"].partition("@")
+                        ly, _, dy = y["address"].partition("@")
+                        if lx == ly and dx != dy and len(lx) >= LOCAL_MIN:
+                            hit = (x, y, f"两个邮箱地址 @ 前面一样（{lx}）。")
+                    if hit:
+                        break
+                if hit:
+                    break
+            if not hit:
+                continue
+            key = same_person_key(_alias_key(hit[0]), _alias_key(hit[1]))
+            if key in seen:
+                continue
+            seen.add(key)
+
+            def says(e: dict) -> str:          # what tells them apart: how the user's mail calls them, where
+                rel = list(dict.fromkeys(r["relation"] for r in e.get("relations") or []))
+                addrs = [x["address"] for x in e["aliases"] if x.get("address")][:2]
+                return f"「{e['name']}」" + (f"：{' · '.join((['、'.join(rel)] if rel else []) + addrs)}" if rel or addrs else "")
+            out.append({"text": f"「{a['name']}」和「{b['name']}」是同一个人吗？", "why": hit[2], "key": key,
+                        "evidence": f"{says(a)}；{says(b)}", "rank": a["notes"] + b["notes"]})
+    return sorted(out, key=lambda p: -p["rank"])
+
+
+def _withdraw_pairs(whole: WholeMemory, still: set, at: str) -> None:
+    """A 「是不是同一个人」 no longer to ask (the user merged them on the page, or one went) is taken back."""
+    with whole._lock:
+        open_ = whole.db.execute("SELECT id, key FROM asks WHERE tool=? AND kind='question' AND status='open' AND key LIKE ?",
+                                 (KEEPER, SAME_PERSON + "%")).fetchall()
+    for aid, key in open_:
+        if key not in still:
+            whole.withdraw(aid, now=at)
 
 
 def _suggestions(whole: WholeMemory, at: str) -> list:
@@ -860,9 +917,9 @@ def _habit_offers(whole: WholeMemory) -> list:
         out.append({"key": f"habit:{n['id']}", "rank": 20 + len(whole._cites_of(n["id"])), "sensitive": None,
                     "about_note": n["id"], "about_kind": "preference", "options": ["好", "不用", "别再提"],
                     "action": {"tool": "luoke-mail", "capability": "habit", "params": {"note_id": n["id"]}},
-                    "text": f"以后{whose}，都自动{act}？",
-                    "why": f"{n['why'] or '你几次都这样处理'}。说好以后，邮件助手会自动{act}并告诉你，随时能撤回。",
-                    "evidence": n["why"] or ""})
+                    "text": f"{whose}自动{act}",
+                    "why": f"{_formal_why(n['why']) or '多次这样处理'}。同意后邮件助手自动{act}并在「今天」中列出，可随时撤销",
+                    "evidence": _formal_why(n["why"])})
     return out
 
 
@@ -1000,3 +1057,17 @@ def _waiting_terms(whole: WholeMemory) -> list[str]:
     with whole._lock:
         return [r[0] for r in whole.db.execute("SELECT text FROM candidates WHERE kind='term' UNION SELECT text FROM notes"
                                                " WHERE tool='luoke-mem' AND kind='term' AND status='proposed'")]
+
+
+
+_OLD_WHY = ((re.compile(r"^你 (\d+) 次自己把它的邮件(.+)$"), r"已手动\2 \1 次"),
+            (re.compile(r"^邮件助手的建议你 (\d+) 次改成了(.+)$"), r"邮件助手的建议 \1 次被改为\2"))
+
+
+def _formal_why(why):
+    """The reason on a habit, in interface wording: notes written before 2026-11-16 keep the spoken form in the
+    store (not rewritten there), so it is put right where it is shown"""
+    why = why or ""
+    for pat, to in _OLD_WHY:
+        why = pat.sub(to, why)
+    return why

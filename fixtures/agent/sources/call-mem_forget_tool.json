@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 14,
+    "id": 24,
     "jsonrpc": "2.0",
     "result": {
       "content": [
@@ -10,19 +10,25 @@
         }
       ],
       "isError": false,
-      "resultType": "complete"
+      "resultType": "complete",
+      "structuredContent": {
+        "notes": 0,
+        "records": 1,
+        "result": "forget_tool",
+        "tool": "luoke-scan"
+      }
     }
   },
   "request": {
-    "id": 14,
+    "id": 24,
     "jsonrpc": "2.0",
     "method": "tools/call",
     "params": {
       "_meta": {
         "ai.luoke/user-action": {
           "at": "2026-11-06T10:06:00+08:00",
-          "componentId": "b10",
-          "surfaceId": "sources"
+          "componentId": "b14",
+          "surfaceId": "settings"
         },
         "io.modelcontextprotocol/clientCapabilities": {},
         "io.modelcontextprotocol/clientInfo": {

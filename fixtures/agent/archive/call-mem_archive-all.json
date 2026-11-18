@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 15,
+    "id": 27,
     "jsonrpc": "2.0",
     "result": {
       "content": [
@@ -10,18 +10,23 @@
         }
       ],
       "isError": false,
-      "resultType": "complete"
+      "resultType": "complete",
+      "structuredContent": {
+        "n": 2,
+        "of": 2,
+        "result": "archive"
+      }
     }
   },
   "request": {
-    "id": 15,
+    "id": 27,
     "jsonrpc": "2.0",
     "method": "tools/call",
     "params": {
       "_meta": {
         "ai.luoke/user-action": {
           "at": "2026-11-06T10:06:00+08:00",
-          "componentId": "b11",
+          "componentId": "b10",
           "surfaceId": "asks"
         },
         "io.modelcontextprotocol/clientCapabilities": {},

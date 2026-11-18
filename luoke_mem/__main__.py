@@ -61,7 +61,8 @@ def main(argv: list[str] | None = None) -> int:
     page.add_argument("--view", choices=["recent", "people"], help="直接打开到「最近记下的」或「人」")
     app = sub.add_parser("app", parents=[either], help="螺壳打开记忆时的入口：在浏览器里打开整份记忆的页面")
     app.add_argument("--note", type=int, help="直接打开到这条理解（luoke://memory?note=N）")
-    app.add_argument("--view", choices=["recent"], help="直接打开到「最近记下的」（luoke://memory?view=recent）")
+    app.add_argument("--view", choices=["recent", "people"],
+                     help="直接打开到「最近记下的」或「人」（luoke://memory?view=recent、?view=people）")
     learn = sub.add_parser("learn", parents=[either], help="从记录里归纳理解一次（经螺壳用模型）")
     learn.add_argument("--force", action="store_true", help="有新记录就跑，不等攒够")
     learn.add_argument("--again", action="store_true", help="从头再过一遍：过过的打字和邮件记录都重新交给模型（打字记下的不会重复；邮件归纳的、你没表过态的话题重来）")

@@ -19,92 +19,71 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
                       "t3",
-                      "t4",
-                      "d5",
-                      "t6",
-                      "t7",
-                      "t8",
-                      "d9",
-                      "t10",
-                      "t11",
-                      "t12",
-                      "t13",
-                      "r15"
+                      "r5",
+                      "r7"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "概览",
-                    "variant": "h4"
+                    "id": "t1",
+                    "text": "最近了解到的",
+                    "variant": "caption"
                   },
                   {
                     "component": "Text",
                     "id": "t2",
-                    "text": "记下了 2 条，有 2 条猜测等你确认。"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t3",
-                    "text": "还没有归纳过，会在你不用电脑时进行。",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t4",
-                    "text": "关于你 1 · 常用说法 1",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Divider",
-                    "id": "d5"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t6",
-                    "text": "最近记下的（没问你就记下的，不对就在「记下的」里点「不对」）",
-                    "variant": "caption"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t7",
                     "text": "在读研究生，导师是王老师"
                   },
                   {
                     "component": "Text",
-                    "id": "t8",
-                    "text": "关于你 · 根据你发出的邮件和你在邮件助手里的操作 · 11月5日",
+                    "id": "t3",
+                    "text": "关于你 · 11月5日",
                     "variant": "caption"
                   },
                   {
-                    "component": "Divider",
-                    "id": "d9"
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 3,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b4-label",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b4-icon",
+                      "b4-text"
+                    ],
+                    "component": "Row",
+                    "id": "b4-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b4-icon",
+                    "name": "x"
                   },
                   {
                     "component": "Text",
-                    "id": "t10",
-                    "text": "最近 14 天各应用记下的",
-                    "variant": "caption"
+                    "id": "b4-text",
+                    "text": "不对"
                   },
                   {
-                    "component": "Text",
-                    "id": "t11",
-                    "text": "螺壳输入法：2 条"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t12",
-                    "text": "邮件助手：2 条"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t13",
-                    "text": "螺壳记忆：1 条"
+                    "children": [
+                      "b4"
+                    ],
+                    "component": "Row",
+                    "id": "r5"
                   },
                   {
                     "action": {
@@ -113,21 +92,21 @@
                         "name": "mem_open"
                       }
                     },
-                    "child": "b14-text",
+                    "child": "b6-text",
                     "component": "Button",
-                    "id": "b14"
+                    "id": "b6"
                   },
                   {
                     "component": "Text",
-                    "id": "b14-text",
+                    "id": "b6-text",
                     "text": "打开整份记忆"
                   },
                   {
                     "children": [
-                      "b14"
+                      "b6"
                     ],
                     "component": "Row",
-                    "id": "r15"
+                    "id": "r7"
                   }
                 ],
                 "surfaceId": "overview"

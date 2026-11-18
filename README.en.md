@@ -18,7 +18,7 @@ In the system documentation: [Memory](https://luokelabs.github.io/luoke-atlas/#m
 
 ## Status
 
-In closed testing. beta1 uses 0.25.8 (the `beta` branch); `main` is at 0.36.0.
+In closed testing. beta1 uses 0.25.8 (the `beta` branch); `main` is at 0.44.0.
 
 The memory is installed with Luoke and needs what Luoke needs: a Mac with Apple silicon, macOS 26.2 or later, 16 GB of memory or more (see the top-level [README](https://github.com/luokelabs/luoke/blob/main/README.en.md#download-and-feedback)). The memory itself needs no model; learning from typing and mail uses Luoke's models. Without Luoke it simply doesn't learn — reading and writing work as usual.
 

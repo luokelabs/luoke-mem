@@ -3,7 +3,7 @@
   "accessory": "luoke-mem",
   "bundle_id": "ai.luoke.memory",
   "name": "螺壳记忆",
-  "version": "0.36.0",
+  "version": "0.44.0",
   "type": "component",
   "entry": [
     "-m",
@@ -46,6 +46,7 @@
   "jobs": [
     {
       "name": "learn",
+      "title": "整理记忆",
       "command": [
         "-m",
         "luoke_mem",
@@ -92,6 +93,11 @@
         "writes": true
       },
       {
+        "name": "mem_learn",
+        "title": "让记忆不再从某个应用学，或者再从它学",
+        "writes": true
+      },
+      {
         "name": "mem_forget_all",
         "title": "清空整份记忆",
         "writes": true
@@ -107,6 +113,19 @@
         "writes": true
       }
     ],
+    "data": [
+      "recent",
+      "helped",
+      "asks",
+      "ask",
+      "notes",
+      "people",
+      "person",
+      "note",
+      "sources",
+      "data",
+      "forget"
+    ],
     "service": {
       "summary": true,
       "pages": [
@@ -115,28 +134,42 @@
           "title": "概览"
         },
         {
-          "id": "asks",
-          "title": "想问的"
-        },
-        {
-          "id": "guesses",
-          "title": "猜测"
-        },
-        {
-          "id": "kept",
-          "title": "记下的"
+          "id": "all",
+          "title": "全部记忆"
         },
         {
           "id": "people",
-          "title": "人"
+          "title": "人物"
         },
         {
-          "id": "sources",
-          "title": "各应用写的"
+          "id": "settings",
+          "title": "设置",
+          "hidden": true,
+          "icon": "settings"
         },
         {
           "id": "item",
           "title": "一条理解",
+          "hidden": true
+        },
+        {
+          "id": "asks",
+          "title": "归档的问题",
+          "hidden": true
+        },
+        {
+          "id": "guesses",
+          "title": "待确认",
+          "hidden": true
+        },
+        {
+          "id": "kept",
+          "title": "全部记忆",
+          "hidden": true
+        },
+        {
+          "id": "sources",
+          "title": "设置",
           "hidden": true
         }
       ],

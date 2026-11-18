@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 16,
+    "id": 28,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -16,7 +16,7 @@
     }
   },
   "request": {
-    "id": 16,
+    "id": 28,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

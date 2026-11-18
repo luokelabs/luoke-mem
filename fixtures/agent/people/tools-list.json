@@ -102,6 +102,30 @@
         },
         {
           "annotations": {
+            "destructiveHint": false,
+            "readOnlyHint": false
+          },
+          "description": "on 为 false：记忆以后不收这个应用写来的（已经记下的留着）；true：再从它学",
+          "inputSchema": {
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "tool": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "on"
+            ],
+            "type": "object"
+          },
+          "name": "mem_learn",
+          "title": "不再从某个应用学，或者再从它学"
+        },
+        {
+          "annotations": {
             "destructiveHint": true,
             "readOnlyHint": false
           },
@@ -254,7 +278,19 @@
     "method": "tools/list",
     "params": {
       "_meta": {
-        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/clientCapabilities": {
+          "experimental": {
+            "ai.luoke/a2ui": {
+              "features": [
+                "openPage",
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
+              ]
+            }
+          }
+        },
         "io.modelcontextprotocol/clientInfo": {
           "name": "luoke-agent",
           "version": "fixtures"

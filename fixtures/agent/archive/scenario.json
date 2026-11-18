@@ -13,7 +13,7 @@
     "tz": "Asia/Shanghai",
     "user_action_at": "点按时的 at 是那一步的时钟，按 Asia/Shanghai 写"
   },
-  "situation": "记忆想问的事和建议在「今天」里攒了好几件，用户现在不想答：一张卡片上点「归档」，再到应用页的「想问的」里点「全部归档」。过了几天，又把其中一件放回去。",
+  "situation": "记忆想问的事和建议在「今天」里攒了好几件，用户现在不想答：一张卡片上点「归档」，再到「归档的问题」页（设置里能去，旧窗口是标签）点「全部归档」。过了几天，又把其中一件放回去。",
   "steps": [
     {
       "clock": "2026-11-06T10:00:00",
@@ -47,6 +47,26 @@
     },
     {
       "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「all」",
+      "file": "read-page-all.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「people」",
+      "file": "read-page-people.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「settings」",
+      "file": "read-page-settings.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "打开应用页的「item」",
+      "file": "read-page-item.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
       "do": "打开应用页的「asks」",
       "file": "read-page-asks.json"
     },
@@ -62,18 +82,58 @@
     },
     {
       "clock": "2026-11-06T10:00:00",
-      "do": "打开应用页的「people」",
-      "file": "read-page-people.json"
-    },
-    {
-      "clock": "2026-11-06T10:00:00",
       "do": "打开应用页的「sources」",
       "file": "read-page-sources.json"
     },
     {
       "clock": "2026-11-06T10:00:00",
-      "do": "打开应用页的「item」",
-      "file": "read-page-item.json"
+      "do": "读原始数据 data/recent",
+      "file": "read-data-recent.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/helped",
+      "file": "read-data-helped.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/asks",
+      "file": "read-data-asks.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/notes",
+      "file": "read-data-notes.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/people",
+      "file": "read-data-people.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/sources",
+      "file": "read-data-sources.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/data",
+      "file": "read-data-data.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/ask?id=2（卡片、概览上的一件）",
+      "file": "read-data-ask-2.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/ask?id=1（卡片、概览上的一件）",
+      "file": "read-data-ask-1.json"
+    },
+    {
+      "clock": "2026-11-06T10:00:00",
+      "do": "读原始数据 data/ask?id=3（卡片、概览上的一件）",
+      "file": "read-data-ask-3.json"
     },
     {
       "clock": "2026-11-06T10:05:00",
@@ -82,7 +142,7 @@
     },
     {
       "clock": "2026-11-06T10:05:00",
-      "do": "打开应用页的「想问的」：两件还在问，一件已归档",
+      "do": "打开「归档的问题」（旧窗口的标签）：两件还在问，一件已归档",
       "file": "read-page-asks-after-card.json"
     },
     {
@@ -97,12 +157,12 @@
     },
     {
       "clock": "2026-11-06T10:06:00",
-      "do": "窗口重新读「想问的」：三件都在「已归档」里",
+      "do": "窗口重新读这一页：三件都在「已归档」里",
       "file": "read-page-asks-after-all.json"
     },
     {
       "clock": "2026-11-06T10:06:00",
-      "do": "概览：猜测照旧等你确认",
+      "do": "概览：没有要确认的了",
       "file": "read-summary-after-archive.json"
     },
     {
@@ -117,10 +177,10 @@
     },
     {
       "clock": "2026-11-09T09:00:00",
-      "do": "窗口重新读「想问的」",
+      "do": "窗口重新读这一页",
       "file": "read-page-asks-after-back.json"
     }
   ],
   "title": "把记忆想问的归档",
-  "window": "每张记忆的卡片最后都有一个不带边框的「归档」；点了换成一句话的结果。「想问的」页上面是还在问的（每件一个「归档」，两件以上有「全部归档（N 件）」），下面是「已归档 N 件」（每件一个「放回」）。全部归档以后「今天」里没有记忆的卡片了，侧栏计数照旧是等确认的猜测。放回的那件以新的编号回到「今天」。"
+  "window": "每张记忆的卡片最后都有一个不带边框的「归档」；点了换成一句话的结果。「归档的问题」页上面是还在问的（每件一个「归档」，两件以上有「全部归档（N 件）」），下面是「已归档 N 件」（每件一个「放回」）。全部归档以后「今天」里没有记忆的卡片了，侧栏计数是 0。放回的那件以新的编号回到「今天」。"
 }

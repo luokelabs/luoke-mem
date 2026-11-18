@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 12,
+    "id": 10,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,49 +19,42 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
-                      "t2",
-                      "r4"
+                      "t1",
+                      "r3"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "一条理解",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
-                    "text": "在「记下的」「猜测」「人」里点一条的「看依据」，这里就是它的全部依据：能改写，能拆出并进来的说法。",
+                    "id": "t1",
+                    "text": "在「全部记忆」「人物」里点一条的「看依据」，这里就是它的全部依据：能改写，能拆出并进来的说法。",
                     "variant": "caption"
                   },
                   {
                     "action": {
                       "event": {
                         "context": {
-                          "page": "kept"
+                          "page": "all"
                         },
                         "name": "agent.open_page"
                       }
                     },
-                    "child": "b3-text",
+                    "child": "b2-text",
                     "component": "Button",
-                    "id": "b3"
+                    "id": "b2"
                   },
                   {
                     "component": "Text",
-                    "id": "b3-text",
-                    "text": "回到「记下的」"
+                    "id": "b2-text",
+                    "text": "回到「全部记忆」"
                   },
                   {
                     "children": [
-                      "b3"
+                      "b2"
                     ],
                     "component": "Row",
-                    "id": "r4"
+                    "id": "r3"
                   }
                 ],
                 "surfaceId": "item"
@@ -76,7 +69,7 @@
     }
   },
   "request": {
-    "id": 12,
+    "id": 10,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {
@@ -86,7 +79,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

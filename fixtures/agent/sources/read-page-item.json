@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 12,
+    "id": 10,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,22 +19,15 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
-                      "t2",
-                      "r4"
+                      "t1",
+                      "r3"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "一条理解",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
+                    "id": "t1",
                     "text": "一条理解的全部依据、改写它、拆出并进来的说法，在整份记忆里做。",
                     "variant": "caption"
                   },
@@ -45,21 +38,21 @@
                         "name": "mem_open"
                       }
                     },
-                    "child": "b3-text",
+                    "child": "b2-text",
                     "component": "Button",
-                    "id": "b3"
+                    "id": "b2"
                   },
                   {
                     "component": "Text",
-                    "id": "b3-text",
+                    "id": "b2-text",
                     "text": "打开整份记忆"
                   },
                   {
                     "children": [
-                      "b3"
+                      "b2"
                     ],
                     "component": "Row",
-                    "id": "r4"
+                    "id": "r3"
                   }
                 ],
                 "surfaceId": "item"
@@ -74,7 +67,7 @@
     }
   },
   "request": {
-    "id": 12,
+    "id": 10,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

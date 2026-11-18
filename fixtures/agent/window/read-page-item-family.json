@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 27,
+    "id": 40,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,47 +19,39 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "t1",
                       "t2",
                       "t3",
-                      "t4",
-                      "r7",
+                      "r6",
                       "f-revise",
-                      "r9",
-                      "t10",
-                      "r12",
-                      "k-sure",
-                      "r14",
-                      "d15",
+                      "r8",
+                      "t9",
+                      "r11",
+                      "r13",
+                      "d14",
+                      "t15",
                       "t16",
                       "t17",
                       "t18",
-                      "t19",
-                      "r21"
+                      "r20"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "一条理解",
-                    "variant": "h4"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t2",
+                    "id": "t1",
                     "text": "某银行的信用卡"
                   },
                   {
                     "component": "Text",
-                    "id": "t3",
+                    "id": "t2",
                     "text": "关于你 · 猜测 · 10月30日 · 依据 1 条",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t4",
+                    "id": "t3",
                     "text": "理由：发出的邮件里说到",
                     "variant": "caption"
                   },
@@ -73,14 +65,14 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b5-text",
+                    "child": "b4-text",
                     "component": "Button",
-                    "id": "b5",
+                    "id": "b4",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b5-text",
+                    "id": "b4-text",
                     "text": "对"
                   },
                   {
@@ -93,23 +85,23 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b6-text",
+                    "child": "b5-text",
                     "component": "Button",
-                    "id": "b6",
+                    "id": "b5",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b6-text",
+                    "id": "b5-text",
                     "text": "不对"
                   },
                   {
                     "children": [
-                      "b5",
-                      "b6"
+                      "b4",
+                      "b5"
                     ],
                     "component": "Row",
-                    "id": "r7"
+                    "id": "r6"
                   },
                   {
                     "component": "TextField",
@@ -132,26 +124,26 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b8-text",
+                    "child": "b7-text",
                     "component": "Button",
-                    "id": "b8",
+                    "id": "b7",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b8-text",
+                    "id": "b7-text",
                     "text": "按我改的"
                   },
                   {
                     "children": [
-                      "b8"
+                      "b7"
                     ],
                     "component": "Row",
-                    "id": "r9"
+                    "id": "r8"
                   },
                   {
                     "component": "Text",
-                    "id": "t10",
+                    "id": "t9",
                     "text": "「机构」这一类有 2 条你还没表态：都不要的话，都标为不对，以后这一类少提。",
                     "variant": "caption"
                   },
@@ -169,30 +161,22 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b11-text",
+                    "child": "b10-text",
                     "component": "Button",
-                    "id": "b11",
+                    "id": "b10",
                     "variant": "borderless"
                   },
                   {
                     "component": "Text",
-                    "id": "b11-text",
+                    "id": "b10-text",
                     "text": "这一类都不要（2 条）"
                   },
                   {
                     "children": [
-                      "b11"
+                      "b10"
                     ],
                     "component": "Row",
-                    "id": "r12"
-                  },
-                  {
-                    "component": "CheckBox",
-                    "id": "k-sure",
-                    "label": "我知道删了找不回来",
-                    "value": {
-                      "path": "/checks/sure"
-                    }
+                    "id": "r11"
                   },
                   {
                     "action": {
@@ -200,54 +184,70 @@
                         "context": {
                           "note": 4,
                           "op": "forget",
-                          "sure": {
-                            "path": "/checks/sure"
-                          }
+                          "sure": true
                         },
                         "name": "mem_note"
                       }
                     },
-                    "child": "b13-text",
+                    "child": "b12-label",
                     "component": "Button",
-                    "id": "b13",
+                    "confirm": {
+                      "label": "忘掉",
+                      "text": "连它的依据一起删掉，找不回来。",
+                      "title": "忘掉这一条？"
+                    },
+                    "id": "b12",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b12-icon",
+                      "b12-text"
+                    ],
+                    "component": "Row",
+                    "id": "b12-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b12-icon",
+                    "name": "trash-2"
+                  },
+                  {
                     "component": "Text",
-                    "id": "b13-text",
+                    "id": "b12-text",
                     "text": "忘掉"
                   },
                   {
                     "children": [
-                      "b13"
+                      "b12"
                     ],
                     "component": "Row",
-                    "id": "r14"
+                    "id": "r13"
                   },
                   {
                     "component": "Divider",
-                    "id": "d15"
+                    "id": "d14"
                   },
                   {
                     "component": "Text",
-                    "id": "t16",
+                    "id": "t15",
                     "text": "依据 1 条",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t17",
+                    "id": "t16",
                     "text": "信用卡账单的问题我再打电话问"
                   },
                   {
                     "component": "Text",
-                    "id": "t18",
+                    "id": "t17",
                     "text": "你说的 · 邮件助手 · 10月30日 09:30",
                     "variant": "caption"
                   },
                   {
                     "component": "Text",
-                    "id": "t19",
+                    "id": "t18",
                     "text": "subject：账单 · by：user",
                     "variant": "caption"
                   },
@@ -255,26 +255,26 @@
                     "action": {
                       "event": {
                         "context": {
-                          "page": "kept"
+                          "page": "all"
                         },
                         "name": "agent.open_page"
                       }
                     },
-                    "child": "b20-text",
+                    "child": "b19-text",
                     "component": "Button",
-                    "id": "b20"
+                    "id": "b19"
                   },
                   {
                     "component": "Text",
-                    "id": "b20-text",
-                    "text": "回到「记下的」"
+                    "id": "b19-text",
+                    "text": "回到「全部记忆」"
                   },
                   {
                     "children": [
-                      "b20"
+                      "b19"
                     ],
                     "component": "Row",
-                    "id": "r21"
+                    "id": "r20"
                   }
                 ],
                 "surfaceId": "item"
@@ -286,9 +286,6 @@
                 "path": "/",
                 "surfaceId": "item",
                 "value": {
-                  "checks": {
-                    "sure": false
-                  },
                   "fields": {
                     "revise": "某银行的信用卡"
                   }
@@ -304,7 +301,7 @@
     }
   },
   "request": {
-    "id": 27,
+    "id": 40,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {
@@ -314,7 +311,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

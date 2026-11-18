@@ -411,9 +411,9 @@ class LearnTests(unittest.TestCase):
         self.assertIsNone(Hub(hub.DEFAULT_SOCKET).path)                                   # the real one: refused
 
     def test_rumination_asks_what_is_worth_it_suggests_and_demotes(self):
-        """ADR 0012: what only the user can settle is asked, with a reason matching its evidence, at most 2 a day;
-        repeated clear-outs suggest unsubscribing, with evidence; a stale interest of the memory's goes back to a
-        guess. Not asked: facts from others, what the user's own records will bear out
+        """ADR 0012, UI spec v2 §18.3 (0.37): repeated clear-outs suggest unsubscribing, with evidence; a stale
+        interest of the memory's goes back to a guess. Not asked: a guess that is only the user's to confirm (a habit
+        done by hand: it waits on 全部记忆 as 待确认), facts from others, what the user's own records will bear out
         given time (a term, a fact from their mail), dislikes and the digest's taste."""
         ov = lambda t: self.ime.record("user", "statement", t, topic="ime-commit")
         waits = self.whole.propose("term", "甲说法", [ov("甲说法"), ov("甲说法")])
@@ -423,7 +423,7 @@ class LearnTests(unittest.TestCase):
                                          data={"sender": s, "action": "trash", "by": "user"})
         guesses = [letter.propose("preference", f"{t}的邮件都移到垃圾箱", [binned(t), binned(t)],
                                   data={"sender": t, "action": "trash", "category": "promotion"})
-                   for t in ("某商城", "某书店", "某论坛")]                   # never by itself: the user's say
+                   for t in ("某商城", "某书店", "某论坛")]                   # never by itself: the user's say, on the page
         quiet = [letter.propose("dislike", "银行账单", [label("财务")]),
                  letter.propose("fact", "单位：某公司", [letter.record("user", "statement", "署名", topic="sent-mail")]), waits]
         other = letter.propose("fact", "在某商城有账户", [letter.record("third_party", "statement", "某商城来信", topic="received-mail")])
@@ -435,25 +435,39 @@ class LearnTests(unittest.TestCase):
         stale = self.whole._note("interest", "旧话题", "inferred", "active",
                                  [self.ime.record("user", "statement", "旧", topic="ime-commit", happened_at="2026-05-01 10:00:00")])
         r = L.ruminate(self.whole, NOW)
-        self.assertEqual(r, {"tidied": 2, "demoted": 0, "habits": 0, "undone": 0, "people": 0, "names": 0, "questions": 2, "suggestions": 1})   # + the label-only dislike
+        self.assertEqual(r, {"tidied": 2, "demoted": 0, "habits": 0, "undone": 0, "people": 0, "names": 0, "questions": 0, "suggestions": 1})   # + the label-only dislike
         self.assertEqual(self.whole.note(stale)["status"], "superseded")     # one segment, in effect or not: set aside
         agent = Memory(self.path, tool="luoke-agent")
-        listed = agent.asks(now=LATER)
-        self.assertEqual([a["kind"] for a in listed], ["suggestion", "question", "question"])
-        s = listed[0]
+        s, = agent.asks(now=LATER)
+        self.assertEqual(s["kind"], "suggestion")
         self.assertIn("某商城", s["text"])
         self.assertTrue(s["evidence"].startswith("你在 10 月 3 日、10 月 9 日、10 月 12 日") and "24 封" in s["evidence"], s["evidence"])
-        q = listed[1]
-        self.assertTrue(q["why"].startswith("你几次自己这样处理") and "确认后" in q["why"], q["why"])   # as its evidence is
-        self.assertEqual({a["about_note"] for a in listed[1:]} - set(guesses), set())
-        self.assertNotIn(other, [a["about_note"] for a in listed])            # read off others' letters: not asked
-        self.assertEqual(L.ruminate(self.whole, NOW), {"tidied": 0, "demoted": 0, "habits": 0, "undone": 0, "people": 0, "names": 0, "questions": 0, "suggestions": 0})   # 2 a day
-        agent.reply(q["id"], "later", now=time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(NOW)))
-        self.assertEqual(L.ruminate(self.whole, NOW + 86400)["questions"], 1)     # next day: the third; the demoted one waits
-        self.assertEqual(L.ruminate(self.whole, NOW + 8 * 86400)["questions"], 1)  # a week on: the put-off one again
+        self.assertEqual(L.ruminate(self.whole, NOW), {"tidied": 0, "demoted": 0, "habits": 0, "undone": 0, "people": 0, "names": 0, "questions": 0, "suggestions": 0})
+        self.assertEqual(L.ruminate(self.whole, NOW + 8 * 86400)["questions"], 0)
         asked = {a["about_note"] for a in agent.asks(status=["open", "answered", "later", "withdrawn"], now=LATER)}
-        self.assertFalse(asked & set(quiet + [stale]))
+        self.assertFalse(asked & set(guesses + quiet + [stale, other]))
         letter.close()
+        agent.close()
+
+    def quiet(self, mail, name: str, last: str = "2026-03") -> int:
+        """An institution whose letters have gone quiet: whether it still holds, only the user knows."""
+        return mail.propose("fact", f"在{name}有账户", [mail.record("third_party", "statement", f"{name}来信", topic="received-mail",
+                            data={"count": 40, "months": 20, "opened": 10, "last": last})], topic=f"账户:{name}")
+
+    def test_three_a_day_questions_and_suggestions_together(self):
+        """UI spec v2 §18.1 (0.37): at most three a day, questions and suggestions together, questions first."""
+        mail = Memory(self.path, tool="luoke-mail")
+        facts = [self.quiet(mail, n) for n in ("某券商", "某银行", "某保险", "某基金")]
+        for day in (3, 9, 12):
+            mail.record("user", "activity", "清掉了「某商城」的 8 封广告促销", topic="mail-cleared", ref="from:shop@x",
+                        data={"sender": "某商城", "count": 8, "by": "user"}, happened_at=f"2026-10-{day:02d} 10:00:00")
+        mail.close()
+        r = L.ruminate(self.whole, NOW)
+        self.assertEqual((r["questions"], r["suggestions"]), (3, 0))
+        r = L.ruminate(self.whole, NOW + 86400)
+        self.assertEqual((r["questions"], r["suggestions"]), (1, 1))
+        agent = Memory(self.path, tool="luoke-agent")
+        self.assertEqual({a["about_note"] for a in agent.asks(now=LATER) if a["kind"] == "question"}, set(facts))
         agent.close()
 
     def test_an_archived_question_waits_and_is_not_asked_again_by_itself(self):
@@ -461,11 +475,8 @@ class LearnTests(unittest.TestCase):
         is asked again after a week); it does not expire; put back, it is open again with the time it had left, under
         a new number; its note settled on a page meanwhile, it is closed."""
         letter = Memory(self.path, tool="luoke-mail")
-        binned = lambda s: letter.record("user", "activity", "移到垃圾箱", topic="mail-acted",   # noqa: E731
-                                         data={"sender": s, "action": "trash", "by": "user"})
-        for t in ("某商城", "某书店"):
-            letter.propose("preference", f"{t}的邮件都移到垃圾箱", [binned(t), binned(t)],
-                           data={"sender": t, "action": "trash", "category": "promotion"})
+        for t in ("某券商", "某银行"):
+            self.quiet(letter, t)
         L.ruminate(self.whole, NOW)
         at = lambda d: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(NOW + d * 86400))  # noqa: E731
         agent = Memory(self.path, tool="luoke-agent")
@@ -554,7 +565,7 @@ class LearnTests(unittest.TestCase):
         self.assertEqual((habit["text"], habit["data"]["category"]), ("某商城的促销邮件都归档", "促销"))
         offer, = [a for a in mail.asks(tool="luoke-mail", now=LATER)]
         self.assertEqual((offer["kind"], offer["about_note"], offer["text"]),
-                         ("suggestion", habit["id"], "以后「某商城」的「促销」邮件，都自动归档？"))
+                         ("suggestion", habit["id"], "「某商城」的「促销」邮件自动归档"))
         mail.reply(offer["id"], "useful")
         sure, = mail.notes(kinds=["preference"], confidence=["sure"])
         self.assertEqual((sure["id"], sure["auto"]), (habit["id"], True))
@@ -571,25 +582,9 @@ class LearnTests(unittest.TestCase):
         habit, = mail.notes(kinds=["preference"], confidence=["guess"])
         self.assertEqual((habit["text"], habit["data"]["label"]), ("某商城的促销邮件都加上标签「购物」", "购物"))
         offer, = mail.asks(tool="luoke-mail", now=LATER)
-        self.assertEqual(offer["text"], "以后「某商城」的「促销」邮件，都自动加上标签「购物」？")
+        self.assertEqual(offer["text"], "「某商城」的「促销」邮件自动加上标签「购物」")
         mail.reply(offer["id"], "useful")
         self.assertTrue(mail.note(habit["id"])["auto"])
-        mail.close()
-
-    def test_only_what_was_seen_lately_is_asked(self):
-        """No questions about what only years-old evidence speaks of; the newest are asked first."""
-        mail = Memory(self.path, tool="luoke-mail")
-        binned = lambda s, d: mail.record("user", "activity", "移到垃圾箱", topic="mail-acted", happened_at=d,   # noqa: E731
-                                          data={"sender": s, "action": "trash", "by": "user"})
-        habit = lambda s, d: mail.propose("preference", f"{s}的邮件都移到垃圾箱", [binned(s, d), binned(s, d)],   # noqa: E731
-                                          data={"sender": s, "action": "trash", "category": "promotion"})
-        old = habit("某集邮社", "2016-04-01")
-        older = habit("某车行", "2026-07-01")
-        newest = habit("某烘焙店", "2026-10-10")
-        L.ruminate(self.whole, NOW)
-        asked = [a["about_note"] for a in sorted(Memory(self.path, tool="luoke-agent").asks(now=LATER), key=lambda a: a["id"])]
-        self.assertEqual(asked, [newest, older])                       # in the order they were thought of
-        self.assertNotIn(old, asked)
         mail.close()
 
     def test_habits_from_what_the_user_did_in_mail(self):
@@ -820,6 +815,19 @@ class LearnTests(unittest.TestCase):
         guess = L._interest(self.whole, "马拉松训练", [two], [], "2026-10-14 10:00:00")
         self.assertEqual(len(self.whole.note(guess)["cites"]), 2)            # both segments, one day
 
+    def test_devices_and_abbreviations_are_not_terms(self):
+        """0.36.4: 「iPad」「wifi」「PDF」 are everyday words, not the user's own; old ones are set aside."""
+        for day in (10, 11, 12):
+            self.typed("把 iPad 上的 PDF 发一下，wifi 又断了，UI 和 GitHub 再看看", day)
+        for word in ("iPad", "wifi", "Wi-Fi", "PDF", "UI", "APIs"):
+            self.assertTrue(L.everyday(word), word)
+            self.assertEqual(L._term(self.whole, word, [], "2026-10-14 10:00:00"), "blocked", word)
+        for word in ("GitHub", "行云", "Qwen3", "ABCDE"):
+            self.assertFalse(L.everyday(word), word)
+        old = self.whole.conclude("term", "PDF", [self.typed("PDF 再改一版", 13)], now="2026-10-14 10:00:00")
+        L.ruminate(self.whole, NOW)
+        self.assertNotEqual(self.whole.note(old)["status"], "active")
+
     def test_old_guesses_go_through_what_new_ones_do(self):
         """The guesses already there are put through the new checks -- set aside, folded, not deleted;
         what the user took a stand on stays."""
@@ -882,8 +890,8 @@ class LearnTests(unittest.TestCase):
         mail.close()
 
     def test_asking_a_little_more(self):
-        """A topic a day short is asked a little early, a term never (it only ranks candidates); an institution gone quiet, or a confirmed fact the
-        letters now word otherwise, is asked whether it still holds. Still at most two a day."""
+        """An institution gone quiet, or a confirmed fact the letters now word otherwise, is asked whether it still
+        holds. A topic a day short is not (0.37: it comes in by itself), nor a term (the input method keeps those)."""
         for day in (11, 12):
             self.typed("行云上线了", day)
         term = self.whole.propose("term", "行云", [r["id"] for r in L._typed(self.whole)])
@@ -894,8 +902,8 @@ class LearnTests(unittest.TestCase):
         mail.close()
         r = L.ruminate(self.whole, NOW)
         asked = {a["about_note"]: a for a in Memory(self.path, tool="luoke-agent").asks(now=LATER)}
-        self.assertEqual((r["questions"], set(asked)), (2, {near, quiet}))
-        self.assertIn("再多一天就会直接记下", asked[near]["why"])
+        self.assertEqual((r["questions"], set(asked)), (1, {quiet}))
+        self.assertNotIn(near, asked)
         self.assertNotIn(term, asked)
         self.assertEqual(asked[quiet]["text"], "「在某券商有账户」，现在还是这样吗？")
 

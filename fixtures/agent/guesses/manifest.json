@@ -19,6 +19,11 @@
         "writes": true
       },
       {
+        "name": "mem_learn",
+        "title": "让记忆不再从某个应用学，或者再从它学",
+        "writes": true
+      },
+      {
         "name": "mem_forget_all",
         "title": "清空整份记忆",
         "writes": true
@@ -33,6 +38,19 @@
         "title": "把记忆想问的事、建议归档，或者放回去",
         "writes": true
       }
+    ],
+    "data": [
+      "recent",
+      "helped",
+      "asks",
+      "ask",
+      "notes",
+      "people",
+      "person",
+      "note",
+      "sources",
+      "data",
+      "forget"
     ],
     "protocol": 1,
     "reports": [
@@ -54,29 +72,43 @@
           "title": "概览"
         },
         {
-          "id": "asks",
-          "title": "想问的"
-        },
-        {
-          "id": "guesses",
-          "title": "猜测"
-        },
-        {
-          "id": "kept",
-          "title": "记下的"
+          "id": "all",
+          "title": "全部记忆"
         },
         {
           "id": "people",
-          "title": "人"
+          "title": "人物"
         },
         {
-          "id": "sources",
-          "title": "各应用写的"
+          "hidden": true,
+          "icon": "settings",
+          "id": "settings",
+          "title": "设置"
         },
         {
           "hidden": true,
           "id": "item",
           "title": "一条理解"
+        },
+        {
+          "hidden": true,
+          "id": "asks",
+          "title": "归档的问题"
+        },
+        {
+          "hidden": true,
+          "id": "guesses",
+          "title": "待确认"
+        },
+        {
+          "hidden": true,
+          "id": "kept",
+          "title": "全部记忆"
+        },
+        {
+          "hidden": true,
+          "id": "sources",
+          "title": "设置"
         }
       ],
       "summary": true,
@@ -124,6 +156,7 @@
       "min_interval_minutes": 120,
       "name": "learn",
       "timeout_minutes": 30,
+      "title": "整理记忆",
       "uses_model": true
     }
   ],
@@ -144,5 +177,5 @@
   ],
   "type": "component",
   "ui_element": true,
-  "version": "$VERSION"
+  "version": "0.44.0"
 }

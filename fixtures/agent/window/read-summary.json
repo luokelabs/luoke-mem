@@ -7,8 +7,17 @@
         {
           "mimeType": "application/json",
           "text": {
-            "count": 6,
-            "text": "记下了 23 条，有 6 条猜测等你确认。"
+            "count": 0,
+            "kept": 23,
+            "pending": 3,
+            "recent": {
+              "formed_at": "2026-11-05 20:45:00",
+              "id": 25,
+              "kind": "fact",
+              "text": "学校：某大学计算机系"
+            },
+            "state": "recent",
+            "text": "最近了解到：学校：某大学计算机系"
           },
           "uri": "summary"
         }
@@ -27,7 +36,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

@@ -91,7 +91,7 @@ class Card:
         return self._add({"id": f"{self._prefix}f-{key}", "component": "TextField", "label": label,
                           "value": {"path": f"/fields/{key}"}})
 
-    def buttons(self, *specs: dict) -> str:
+    def buttons(self, *specs: dict, top: bool = True) -> str:
         """一排按钮。"""
         ids = []
         for spec in specs:
@@ -103,10 +103,40 @@ class Card:
                 comp["variant"] = "primary"
             elif spec.get("variant"):
                 comp["variant"] = spec["variant"]      # 例如 borderless：每一行上的小动作
-            self._add(comp, top=False)
+            if spec.get("confirm"):                    # the window asks first (§4 confirm): {title, text, label}
+                comp["confirm"] = spec["confirm"]
+            if isinstance(spec.get("on"), bool):       # a switch (§4 `variant: switch`): on or off as the tool says
+                comp["on"] = spec["on"]
+            if spec.get("icon"):                       # an icon and its words (§4 图标按钮): beside other buttons
+                comp["child"] = bid + "-label"           # on a row the window draws the icon, the words a tooltip
+                self._add(comp, top=False)
+                self._add({"id": bid + "-label", "component": "Row", "children": [bid + "-icon", tid]}, top=False)
+                self._add({"id": bid + "-icon", "component": "Icon", "name": spec["icon"]}, top=False)
+            else:
+                self._add(comp, top=False)
             self._add({"id": tid, "component": "Text", "text": spec["label"]}, top=False)
             ids.append(bid)
-        return self._add({"id": self._new_id("r"), "component": "Row", "children": ids})
+        self.last_buttons = ids                        # their ids, for a row's `open` or a field's `submit` (§4)
+        return self._add({"id": self._new_id("r"), "component": "Row", "children": ids}, top=top)
+
+    def mark(self, cid: str, **keys) -> None:
+        """Add keys to a component already there (a field's `submit`, §4 fieldSubmit)."""
+        next(c for c in self._components if c["id"] == cid).update(keys)
+
+    def item(self, title: str, caption: str, *specs: dict, open_: Optional[int] = None) -> str:
+        """一项一行（§4 `justify`）：左边一列标题和说明，右边这一项的按钮（窗口只画图标，字做提示）。`open_`：第几个按钮
+        是点整行（§4 rowOpen），窗口不画它、行尾画箭头。"""
+        tid = self._add({"id": self._new_id("t"), "component": "Text", "text": title}, top=False)
+        kids = [tid]
+        if caption:
+            kids.append(self._add({"id": self._new_id("t"), "component": "Text", "text": caption, "variant": "caption"},
+                                  top=False))
+        col = self._add({"id": self._new_id("c"), "component": "Column", "children": kids}, top=False)
+        row = [col] + ([self.buttons(*specs, top=False)] if specs else [])
+        comp = {"id": self._new_id("i"), "component": "Row", "justify": "spaceBetween", "children": row}
+        if specs and open_ is not None:
+            comp["open"] = self.last_buttons[open_]
+        return self._add(comp)
 
     def _root_and_components(self) -> List[dict]:
         return [{"id": "root", "component": "Column", "children": list(self._top)}] + self._components

@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 18,
+    "id": 36,
     "jsonrpc": "2.0",
     "result": {
       "content": [
@@ -12,6 +12,7 @@
       "isError": false,
       "resultType": "complete",
       "structuredContent": {
+        "answer": "系统",
         "card": [
           {
             "updateComponents": {
@@ -34,12 +35,14 @@
             "version": "v0.9"
           }
         ],
-        "done": true
+        "done": true,
+        "result": "answer",
+        "stale": false
       }
     }
   },
   "request": {
-    "id": 18,
+    "id": 36,
     "jsonrpc": "2.0",
     "method": "tools/call",
     "params": {

@@ -39,7 +39,9 @@ REFRESH_MIN, REFRESH_MAX = 2, 60
 # 答复里的 file（§4 saveFile）：只认文字，UTF-8 不超过 512 KB（一条消息最多 1 MB）；文件名不超过 100 字
 MAX_FILE_BYTES = 512 * 1024
 MAX_FILE_NAME = 100
-_MEDIA_TYPE = re.compile(r"^[a-z0-9][a-z0-9!#$&^_.+-]{0,63}/[a-z0-9][a-z0-9!#$&^_.+-]{0,63}$")
+# 能存的几种文字文件和各自的扩展名（文件名要以它结尾，不分大小写）：别的类型一律不认，所以存不出 .command、.terminal 这类能执行的
+FILE_TYPES = {"text/plain": ".txt", "text/csv": ".csv", "application/json": ".json", "text/markdown": ".md",
+              "application/xml": ".xml"}
 # Icon 能用的名字（§4「图标」）：Lucide 的名字（窗口带着这些图），和以前的名字（照旧认，画成对应的 Lucide 图标）
 LUCIDE_ICONS = frozenset({"app-window", "archive", "brain", "calendar", "calendar-plus", "check", "chevron-down",
                           "chevron-right", "circle-help", "circle-minus", "clock", "copy", "cpu", "eye", "file",
@@ -52,14 +54,17 @@ ICON_ALIASES = {"warning": "triangle-alert", "close": "x", "trash": "trash-2", "
                 "question": "circle-help", "open": "square-arrow-out-up-right"}
 ICONS = LUCIDE_ICONS | frozenset(ICON_ALIASES)
 TEXT_VARIANTS = frozenset({"h1", "h2", "h3", "h4", "h5", "body", "caption", "strong", "badge"})
-# 标签（variant badge）的颜色：不写是浅蓝（邮箱地址这类），danger 红（已过期），warning 橙（快到期）
-TONES = frozenset({"danger", "warning"})
-# 这个核心认的 §4 后加的写法，放在每个请求的 clientCapabilities 里（"ai.luoke/a2ui"），工具据此决定用不用
+# 标签（variant badge）的颜色：不写是浅蓝（邮箱地址这类），danger 红（已过期），warning 橙（快到期），neutral 米色（大小这类不分好坏的）
+TONES = frozenset({"danger", "warning", "neutral"})
+# 这个核心认的 §4 后加的写法，放在每个请求的 `clientCapabilities.experimental["ai.luoke/a2ui"].features`，工具据此决定用不用
 A2UI_FEATURES = ("placement", "badge", "strong", "maxLines", "optionIcons", "collapsed", "lucide", "tooltip",
                  "doneGroup", "itemIcons", "countLabel", "openPage", "subtitle", "countAlso",
-                 "countWeights", "pageArgs", "bigPages", "secureField", "pageRefresh", "saveFile")
+                 "countWeights", "pageArgs", "bigPages", "secureField", "pageRefresh", "saveFile",
+                 "neutralBadge", "chips", "pageSections", "confirm", "rowOpen", "fieldSubmit")
 # 应用页里一段的位置（§4「宽窗口的侧栏」）：只有 aside，写在根 Column 下面一层的 Column 上
 PLACEMENTS = frozenset({"aside"})
+# 应用页怎么排（§4 pageSections）：只有 sections（下面一层一段一张卡片），写在页的根 Column 上
+LAYOUTS = frozenset({"sections"})
 
 
 class CardError(ValueError):
@@ -79,14 +84,28 @@ def _tokens(path: str) -> List[str]:
     return [t.replace("~1", "/").replace("~0", "~") for t in path[1:].split("/")]
 
 
+_INDEX = re.compile(r"0|[1-9][0-9]*")
+
+
+def _index(t: str, items: list) -> Optional[int]:
+    """数组下标照 RFC 6901：`0`，或者不以 0 开头的 ASCII 数字，还要在数组里。别的写法（`00`、`+0`、`-0`、全角或别的文字的数字）
+    取不到：不然 `/l/00` 取到的是 `/l/0`，密码框的路径按段比（`_covers`）就拦不住它。Swift 的 `pointerIndex` 同一个规矩。
+    位数比数组长度的位数多的一定越界，不去换成整数：Python 3.11 起 `int()` 遇到 4300 位以上的数字串抛 ValueError，
+    那样取值、写值和整页校验都会漏出异常，而不是当作取不到。"""
+    if not _INDEX.fullmatch(t) or len(t) > len(str(len(items))):
+        return None
+    i = int(t)
+    return i if i < len(items) else None
+
+
 def get_path(data: Any, path: str) -> Any:
     """按 JSON 指针取值，取不到抛 KeyError。"""
     cur = data
     for t in _tokens(path):
         if isinstance(cur, dict) and t in cur:
             cur = cur[t]
-        elif isinstance(cur, list) and t.isdigit() and int(t) < len(cur):
-            cur = cur[int(t)]
+        elif isinstance(cur, list) and (i := _index(t, cur)) is not None:
+            cur = cur[i]
         else:
             raise KeyError(path)
     return cur
@@ -103,18 +122,18 @@ def set_path(data: dict, path: str, value: Any, remove: bool = False) -> dict:
         return value
     cur: Any = data
     for t in toks[:-1]:
-        if isinstance(cur, list) and t.isdigit() and int(t) < len(cur):
-            cur = cur[int(t)]
+        if isinstance(cur, list) and (i := _index(t, cur)) is not None:
+            cur = cur[i]
         elif isinstance(cur, dict):
             cur = cur.setdefault(t, {})
         else:
             raise KeyError(path)
     last = toks[-1]
-    if isinstance(cur, list) and last.isdigit() and int(last) < len(cur):
+    if isinstance(cur, list) and (i := _index(last, cur)) is not None:
         if remove:
-            del cur[int(last)]
+            del cur[i]
         else:
-            cur[int(last)] = value
+            cur[i] = value
     elif isinstance(cur, dict):
         if remove:
             cur.pop(last, None)
@@ -144,6 +163,56 @@ def merge_context(declared: Any, client: Any, data: dict) -> Any:
 
 def is_binding(v: Any) -> bool:
     return isinstance(v, dict) and set(v) == {"path"} and isinstance(v["path"], str)
+
+
+def bindings(value: Any) -> List[str]:
+    """一个上下文里所有绑定的路径（`{"path": …}`），按出现的顺序。"""
+    if is_binding(value):
+        return [value["path"]]
+    if isinstance(value, dict):
+        return [p for v in value.values() for p in bindings(v)]
+    if isinstance(value, list):
+        return [p for v in value for p in bindings(v)]
+    return []
+
+
+def _secure_problems(cid: str, c: dict, secure: List[str]) -> List[str]:
+    """一个组件碰没碰密码框（§4 secureField）的路径：
+    - 交给工具的按钮，上下文只能正好引用密码框的路径，不能引用它上面一层（`/fields`、`/`：会连授权码整个交出去）；
+    - `agent.` 开头的动作（`agent.open_page` 的 `args` 会进读页的查询串）不能引用密码框的路径，也不能引用它上面、下面一层；
+    - 别的绑定（`Text` 的字、普通输入框的值、各种 `label`、选择的值、按钮的 `count`……）不能是密码框的路径或它上面一层，
+      不然会明文显示出来。几个密码框绑同一个路径不算。"""
+    out: List[str] = []
+    ctype = c.get("component")
+    name = _event_name(c) if ctype == "Button" else None
+    if isinstance(name, str):
+        for b in bindings(c["action"]["event"].get("context")):
+            for p in secure:
+                if name.startswith("agent."):
+                    if _covers(b, p) or _covers(p, b):
+                        out.append(f"按钮 {cid}：{name} 不能引用密码框的路径 {p}")
+                elif b != p and _covers(b, p):
+                    out.append(f"按钮 {cid}：上下文引用的 {b} 里有密码框（{p}），只能正好引用 {p}")
+    rest = {k: v for k, v in c.items()
+            if k != "action" and not (k == "value" and ctype == "TextField" and c.get("variant") == "obscured")}
+    shown = bindings(rest)
+    count = c.get("count") if ctype == "Button" else None
+    if isinstance(count, dict) and isinstance(count.get("path"), str):
+        shown.append(count["path"])
+    for b in shown:
+        for p in secure:
+            if _covers(b, p):
+                out.append(f"组件 {cid}：绑定的 {b} 会把密码框（{p}）里的字显示出来")
+    return out
+
+
+def _covers(outer: str, inner: str) -> bool:
+    """`outer` 取到的值里有没有 `inner`：同一个路径，或者是它上面的一层（JSON 指针按段比）。"""
+    try:
+        a, b = _tokens(outer), _tokens(inner)
+    except KeyError:
+        return False
+    return b[:len(a)] == a
 
 
 # ---------------------------------------------------------------- agent.open_url 的网址
@@ -217,7 +286,8 @@ def page_uri(page: str, args: Optional[Dict[str, str]] = None) -> str:
 
 
 def save_file(value: Any) -> Optional[dict]:
-    """答复里的 `file`（§4 saveFile）：形状对就是 `{"name", "mediaType", "text"}`，不对是 None。"""
+    """答复里的 `file`（§4 saveFile）：形状对就是 `{"name", "mediaType", "text"}`，不对是 None。
+    `mediaType` 只认 FILE_TYPES 里的几种，文件名要以对应的扩展名结尾。"""
     if not isinstance(value, dict):
         return None
     name, media, text = value.get("name"), value.get("mediaType"), value.get("text")
@@ -225,8 +295,9 @@ def save_file(value: Any) -> Optional[dict]:
         return None
     if any(ch in "/:\\" or unicodedata.category(ch) in _BAD_CATEGORIES - {"Zs"} for ch in name):
         return None
-    if not isinstance(media, str) or not _MEDIA_TYPE.match(media):
-        return None
+    ext = FILE_TYPES.get(media) if isinstance(media, str) else None
+    if ext is None or not name.lower().endswith(ext) or len(name) == len(ext):
+        return None              # 类型不在名单里，或文件名不是它的扩展名
     if not isinstance(text, str):
         return None
     try:
@@ -340,6 +411,16 @@ class Surface:
                 _check_placement(cid, self.components[cid], parents.get(cid), root_is_column, problems)
             if "refresh" in self.components[cid]:
                 _check_refresh(cid, self.components[cid], self.page, problems)
+            if "layout" in self.components[cid]:
+                _check_layout(cid, self.components[cid], self.page, problems)
+            if "open" in self.components[cid] or "submit" in self.components[cid]:
+                _check_target(cid, self.components, problems)
+        secure = self.secure_paths() if self.page else []
+        if secure:      # 密码框的路径别处不能碰（§4 secureField）
+            for cid in shown:
+                for p in _secure_problems(cid, self.components[cid], secure):
+                    if p not in problems:
+                        problems.append(p)
         problems.extend(_cycles({cid: self.components[cid] for cid in shown}))
         _check_text_lengths(self.data, "数据模型", problems)
         if problems:
@@ -354,6 +435,15 @@ class Surface:
         if self.data:
             out.append({"version": VERSION, "updateDataModel": {"surfaceId": self.surface_id, "path": "/",
                                                                  "value": copy.deepcopy(self.data)}})
+        return out
+
+    def secure_paths(self) -> List[str]:
+        """画着的密码框（`TextField` 的 `"variant": "obscured"`，§4 secureField）绑定的路径。"""
+        out = []
+        for cid in _reachable(self.components):
+            c = self.components[cid]
+            if c.get("component") == "TextField" and c.get("variant") == "obscured" and is_binding(c.get("value")):
+                out.append(c["value"]["path"])
         return out
 
     def button_event(self, component_id: str) -> Tuple[str, dict]:
@@ -563,6 +653,14 @@ def _check_refresh(cid: str, c: dict, page: bool, problems: List[str]) -> None:
         problems.append(f"root 的 refresh 要是 {REFRESH_MIN} 到 {REFRESH_MAX} 的整数（秒）")
 
 
+def _check_layout(cid: str, c: dict, page: bool, problems: List[str]) -> None:
+    """`layout`：应用页一段一张卡片（§4 pageSections）。只写在页的根 Column 上，值只有 sections。"""
+    if cid != "root" or not page or c.get("component") != "Column":
+        problems.append(f"组件 {cid}：layout 只能写在应用页的根 Column 上")
+    elif not isinstance(c.get("layout"), str) or c["layout"] not in LAYOUTS:
+        problems.append("root 的 layout 只能是 " + "、".join(sorted(LAYOUTS)))
+
+
 def _check_open_page(cid: str, context: dict, problems: List[str]) -> None:
     """`agent.open_page` 的上下文：`page`（这个应用自己的页 id），可以带 `args`（§4 pageArgs）。"""
     page = context.get("page")
@@ -584,7 +682,7 @@ def _check_open_page(cid: str, context: dict, problems: List[str]) -> None:
 
 def _check_placement(cid: str, c: dict, parent: Optional[str], root_is_column: bool, problems: List[str]) -> None:
     """`placement`：宽窗口里应用页的这一段放进侧栏（§4）。值只有 aside，只能写在根 Column 下面一层的 Column 上。"""
-    if c.get("placement") not in PLACEMENTS:
+    if not isinstance(c.get("placement"), str) or c["placement"] not in PLACEMENTS:
         problems.append(f"组件 {cid}：placement 只能是 " + "、".join(sorted(PLACEMENTS)))
     elif c.get("component") != "Column" or parent != "root" or not root_is_column:
         problems.append(f"组件 {cid}：placement 只能写在根 Column 下面一层的 Column 上")
@@ -617,7 +715,7 @@ def _check_props(cid: str, ctype: str, c: dict, data: dict, problems: List[str],
         text("text", True)
         if "variant" in c and c["variant"] not in TEXT_VARIANTS:
             problems.append(f"组件 {cid}：variant 只能是 " + "、".join(sorted(TEXT_VARIANTS)))
-        if "tone" in c and (c.get("variant") != "badge" or c["tone"] not in TONES):
+        if "tone" in c and (c.get("variant") != "badge" or not isinstance(c["tone"], str) or c["tone"] not in TONES):
             problems.append(f"组件 {cid}：tone 只能写在 variant badge 上，只能是 " + "、".join(sorted(TONES)))
         n = c.get("maxLines")
         if "maxLines" in c and (isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 20):
@@ -630,6 +728,8 @@ def _check_props(cid: str, ctype: str, c: dict, data: dict, problems: List[str],
             problems.append(f"组件 {cid}：collapsed 超过 {MAX_TEXT} 字")
     elif ctype == "Button":
         text("tooltip", False)
+        if "confirm" in c:
+            _check_confirm(c["confirm"], cid, problems)
         action = c.get("action")
         event = action.get("event") if isinstance(action, dict) else None
         if not isinstance(event, dict) or not isinstance(event.get("name"), str) or not event["name"]:
@@ -676,7 +776,7 @@ def _check_props(cid: str, ctype: str, c: dict, data: dict, problems: List[str],
                     continue
                 values.append(o["value"])
                 lbl = o.get("label")
-                if not is_binding(lbl) and not isinstance(lbl, str):
+                if not bound(lbl) and not isinstance(lbl, str):
                     problems.append(f"组件 {cid}：每个选项要有 label")
                 if "icon" in o and o["icon"] not in ICONS:
                     problems.append(f"组件 {cid}：选项的图标名只能是 " + "、".join(sorted(ICONS)))
@@ -724,6 +824,51 @@ def _check_props(cid: str, ctype: str, c: dict, data: dict, problems: List[str],
             problems.append(f"组件 {cid}：图标名只能是 " + "、".join(sorted(ICONS)))
 
 
+def _check_target(cid: str, components: Dict[str, dict], problems: List[str]) -> None:
+    """§4 rowOpen：`Row` 的 `open` 是这一行里（子孙里）一个按钮的编号，整行可点就是点它；
+    §4 fieldSubmit：`TextField` 的 `submit` 是这张卡片、这一页上一个按钮的编号，回车就是点它。
+    指的按钮不能是打开网页的（点一行、按回车看不到会去哪个网站）。"""
+    c = components[cid]
+    ctype = c.get("component")
+    for key, owner in (("open", "Row"), ("submit", "TextField")):
+        if key not in c:
+            continue
+        t = c[key]
+        if ctype != owner:
+            problems.append(f"组件 {cid}：{key} 只能写在 {owner} 上")
+            continue
+        inside = _subtree(components, cid) if key == "open" else set(components)
+        if not isinstance(t, str) or t not in inside or components[t].get("component") != "Button":
+            where = "这一行里" if key == "open" else "这里"
+            problems.append(f"组件 {cid}：{key} 要是{where}一个按钮的编号")
+        elif _event_name(components[t]) == "agent.open_url":
+            problems.append(f"组件 {cid}：{key} 指的按钮不能是打开网页的")
+
+
+def _subtree(components: Dict[str, dict], cid: str) -> set:
+    """`cid` 下面的组件（不含它自己）；遇到环不会死循环。"""
+    out: set = set()
+    stack = list(_child_ids(components[cid], [], cid))
+    while stack:
+        k = stack.pop()
+        if k in out or k not in components:
+            continue
+        out.add(k)
+        stack.extend(_child_ids(components[k], [], k))
+    return out
+
+
+def _check_confirm(v: Any, cid: str, problems: List[str]) -> None:
+    """按钮的 confirm（§4 confirm，2026-11-12 加）：点了先弹确认，用户再点一次才做。
+    `{"title": "忘掉这一条？", "text": "说明（可不写）", "label": "确认按钮的字（可不写，默认用按钮的字）"}`，都是写死的字。"""
+    if not (isinstance(v, dict) and "title" in v and set(v) <= {"title", "text", "label"}
+            and all(isinstance(v[k], str) and v[k] for k in v)):
+        problems.append(f"按钮 {cid}：confirm 要是 {{title, text, label}}（title 必写），都是不空的文字")
+        return
+    if any(len(v[k]) > MAX_TEXT for k in v):
+        problems.append(f"按钮 {cid}：confirm 里的字超过 {MAX_TEXT} 字")
+
+
 def _check_count(count: Any, cid: str, data: dict, problems: List[str]) -> None:
     """按钮的 count（§4 countLabel）：`{"path": 一组选择, "value": 数哪个}`，path 指向「键 → 选了的值的数组」。
     §4 countAlso：可以再带 `"also": [别的值]` 和 `"alsoLabel": "按钮的另一句字"`（两样一起写）。
@@ -758,7 +903,7 @@ def _check_count(count: Any, cid: str, data: dict, problems: List[str]) -> None:
 
 
 def count_chosen(data: Any, count: dict) -> int:
-    """count 现在数出几项：path 下每一项选了的值里有 value 的（窗口画按钮的字、0 项时按钮灰掉）。
+    """count 现在数出几项：path 下每一项选了的值里有 value 的（窗口画按钮的字、0 项时按钮不画）。
     §4 countWeights：写了 `weights` 的键按它算几样（不写算 1）；`weights` 里有、选择里没有的键不管。"""
     try:
         chosen = get_path(data, count["path"])
@@ -772,7 +917,7 @@ def count_chosen(data: Any, count: dict) -> int:
 
 def count_also(data: Any, count: dict) -> bool:
     """§4 countAlso：path 下有没有哪一项选了 `also` 里的值。有就是按钮能点、字换成 `alsoLabel`（`{n}` 照样只数 value），
-    没有照 countLabel（0 项时灰掉）。"""
+    没有照 countLabel（0 项时不画）。"""
     also = count.get("also") if isinstance(count, dict) else None
     if not isinstance(also, list):
         return False

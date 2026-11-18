@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 40,
+    "id": 52,
     "jsonrpc": "2.0",
     "result": {
       "content": [
@@ -10,18 +10,25 @@
         }
       ],
       "isError": false,
-      "resultType": "complete"
+      "resultType": "complete",
+      "structuredContent": {
+        "name": "磊哥",
+        "other": 2,
+        "other_name": "林晓",
+        "person": 1,
+        "result": "merge"
+      }
     }
   },
   "request": {
-    "id": 40,
+    "id": 52,
     "jsonrpc": "2.0",
     "method": "tools/call",
     "params": {
       "_meta": {
         "ai.luoke/user-action": {
-          "at": "2026-11-06T10:23:00+08:00",
-          "componentId": "b21",
+          "at": "2026-11-06T10:22:00+08:00",
+          "componentId": "b20",
           "surfaceId": "people"
         },
         "io.modelcontextprotocol/clientCapabilities": {
@@ -29,7 +36,10 @@
             "ai.luoke/a2ui": {
               "features": [
                 "openPage",
-                "pageArgs"
+                "pageArgs",
+                "confirm",
+                "rowOpen",
+                "fieldSubmit"
               ]
             }
           }

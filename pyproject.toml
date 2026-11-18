@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "luoke-mem"
-version = "0.36.0"
+version = "0.44.0"
 description = "螺壳记忆：螺壳工具共用的本机记忆（可追溯、可撤回、不出本机）"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -1,6 +1,6 @@
 {
   "reply": {
-    "id": 8,
+    "id": 12,
     "jsonrpc": "2.0",
     "result": {
       "contents": [
@@ -19,40 +19,126 @@
                 "components": [
                   {
                     "children": [
-                      "h1",
+                      "k-sure",
+                      "t1",
                       "t2",
-                      "t3",
-                      "t4",
-                      "r7",
-                      "t8",
-                      "t9",
-                      "r12",
-                      "r14"
+                      "r5",
+                      "t6",
+                      "t7",
+                      "r11",
+                      "t12",
+                      "t13",
+                      "r17",
+                      "r19"
                     ],
                     "component": "Column",
                     "id": "root"
                   },
                   {
+                    "component": "CheckBox",
+                    "id": "k-sure",
+                    "label": "我知道删了找不回来",
+                    "value": {
+                      "path": "/checks/sure"
+                    }
+                  },
+                  {
                     "component": "Text",
-                    "id": "h1",
-                    "text": "猜测",
-                    "variant": "h4"
+                    "id": "t1",
+                    "text": "在读研究生，导师是王老师"
                   },
                   {
                     "component": "Text",
                     "id": "t2",
-                    "text": "猜测不拿来用；你点「对」，螺壳的工具才会用它。点「不对」，以后不再提。",
+                    "text": "关于你 · 11月5日",
                     "variant": "caption"
                   },
                   {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 3,
+                          "op": "reject"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b3-label",
+                    "component": "Button",
+                    "id": "b3",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b3-icon",
+                      "b3-text"
+                    ],
+                    "component": "Row",
+                    "id": "b3-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b3-icon",
+                    "name": "x"
+                  },
+                  {
                     "component": "Text",
-                    "id": "t3",
+                    "id": "b3-text",
+                    "text": "不对"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 3,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b4-label",
+                    "component": "Button",
+                    "id": "b4",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b4-icon",
+                      "b4-text"
+                    ],
+                    "component": "Row",
+                    "id": "b4-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b4-icon",
+                    "name": "trash-2"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b4-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "children": [
+                      "b3",
+                      "b4"
+                    ],
+                    "component": "Row",
+                    "id": "r5"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t6",
                     "text": "爬山"
                   },
                   {
                     "component": "Text",
-                    "id": "t4",
-                    "text": "关注的话题 · 依据 1 条 · 11月3日",
+                    "id": "t7",
+                    "text": "待确认 · 关注的话题 · 11月3日",
                     "variant": "caption"
                   },
                   {
@@ -65,14 +151,27 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b5-text",
+                    "child": "b8-label",
                     "component": "Button",
-                    "id": "b5",
+                    "id": "b8",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b8-icon",
+                      "b8-text"
+                    ],
+                    "component": "Row",
+                    "id": "b8-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b8-icon",
+                    "name": "check"
+                  },
+                  {
                     "component": "Text",
-                    "id": "b5-text",
+                    "id": "b8-text",
                     "text": "对"
                   },
                   {
@@ -85,53 +184,116 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b6-text",
+                    "child": "b9-label",
                     "component": "Button",
-                    "id": "b6",
+                    "id": "b9",
                     "variant": "borderless"
                   },
                   {
-                    "component": "Text",
-                    "id": "b6-text",
-                    "text": "不对"
-                  },
-                  {
                     "children": [
-                      "b5",
-                      "b6"
+                      "b9-icon",
+                      "b9-text"
                     ],
                     "component": "Row",
-                    "id": "r7"
+                    "id": "b9-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b9-icon",
+                    "name": "x"
                   },
                   {
                     "component": "Text",
-                    "id": "t8",
-                    "text": "本地大模型"
-                  },
-                  {
-                    "component": "Text",
-                    "id": "t9",
-                    "text": "关注的话题 · 依据 1 条 · 10月28日",
-                    "variant": "caption"
+                    "id": "b9-text",
+                    "text": "不对"
                   },
                   {
                     "action": {
                       "event": {
                         "context": {
-                          "note": 1,
-                          "op": "confirm"
+                          "note": 2,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
                         },
                         "name": "mem_note"
                       }
                     },
-                    "child": "b10-text",
+                    "child": "b10-label",
                     "component": "Button",
                     "id": "b10",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b10-icon",
+                      "b10-text"
+                    ],
+                    "component": "Row",
+                    "id": "b10-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b10-icon",
+                    "name": "trash-2"
+                  },
+                  {
                     "component": "Text",
                     "id": "b10-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "children": [
+                      "b8",
+                      "b9",
+                      "b10"
+                    ],
+                    "component": "Row",
+                    "id": "r11"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t12",
+                    "text": "本地大模型"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "t13",
+                    "text": "待确认 · 关注的话题 · 10月28日",
+                    "variant": "caption"
+                  },
+                  {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 1,
+                          "op": "confirm"
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b14-label",
+                    "component": "Button",
+                    "id": "b14",
+                    "variant": "borderless"
+                  },
+                  {
+                    "children": [
+                      "b14-icon",
+                      "b14-text"
+                    ],
+                    "component": "Row",
+                    "id": "b14-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b14-icon",
+                    "name": "check"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b14-text",
                     "text": "对"
                   },
                   {
@@ -144,23 +306,73 @@
                         "name": "mem_note"
                       }
                     },
-                    "child": "b11-text",
+                    "child": "b15-label",
                     "component": "Button",
-                    "id": "b11",
+                    "id": "b15",
                     "variant": "borderless"
                   },
                   {
+                    "children": [
+                      "b15-icon",
+                      "b15-text"
+                    ],
+                    "component": "Row",
+                    "id": "b15-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b15-icon",
+                    "name": "x"
+                  },
+                  {
                     "component": "Text",
-                    "id": "b11-text",
+                    "id": "b15-text",
                     "text": "不对"
                   },
                   {
+                    "action": {
+                      "event": {
+                        "context": {
+                          "note": 1,
+                          "op": "forget",
+                          "sure": {
+                            "path": "/checks/sure"
+                          }
+                        },
+                        "name": "mem_note"
+                      }
+                    },
+                    "child": "b16-label",
+                    "component": "Button",
+                    "id": "b16",
+                    "variant": "borderless"
+                  },
+                  {
                     "children": [
-                      "b10",
-                      "b11"
+                      "b16-icon",
+                      "b16-text"
                     ],
                     "component": "Row",
-                    "id": "r12"
+                    "id": "b16-label"
+                  },
+                  {
+                    "component": "Icon",
+                    "id": "b16-icon",
+                    "name": "trash-2"
+                  },
+                  {
+                    "component": "Text",
+                    "id": "b16-text",
+                    "text": "忘掉"
+                  },
+                  {
+                    "children": [
+                      "b14",
+                      "b15",
+                      "b16"
+                    ],
+                    "component": "Row",
+                    "id": "r17"
                   },
                   {
                     "action": {
@@ -169,24 +381,36 @@
                         "name": "mem_open"
                       }
                     },
-                    "child": "b13-text",
+                    "child": "b18-text",
                     "component": "Button",
-                    "id": "b13"
+                    "id": "b18"
                   },
                   {
                     "component": "Text",
-                    "id": "b13-text",
-                    "text": "在整份记忆里看依据"
+                    "id": "b18-text",
+                    "text": "打开整份记忆"
                   },
                   {
                     "children": [
-                      "b13"
+                      "b18"
                     ],
                     "component": "Row",
-                    "id": "r14"
+                    "id": "r19"
                   }
                 ],
                 "surfaceId": "guesses"
+              },
+              "version": "v0.9"
+            },
+            {
+              "updateDataModel": {
+                "path": "/",
+                "surfaceId": "guesses",
+                "value": {
+                  "checks": {
+                    "sure": false
+                  }
+                }
               },
               "version": "v0.9"
             }
@@ -198,7 +422,7 @@
     }
   },
   "request": {
-    "id": 8,
+    "id": 12,
     "jsonrpc": "2.0",
     "method": "resources/read",
     "params": {

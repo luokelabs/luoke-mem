@@ -7,23 +7,23 @@
 <title>螺壳记忆</title>
 <link rel="icon" type="image/png" href="/icon.png">
 <style>
-/* 螺壳界面设计规范 v1: the same tokens, type and layout as 邮件助手 */
+/* 螺壳应用界面规范 v2 (workbench values): the same tokens, type and layout as 邮件助手; dark mode is warm, not gray */
 :root {
   --background: #FCFAF7; --foreground: #2B1A12; --card: #FFFFFF; --sidebar: #F7F2EB;
   --primary: #3A1F14; --primary-foreground: #FDF8F1; --muted: #F4EEE6; --accent: #F4EEE6;
   --muted-foreground: #7A6558; --border: #ECE4DA; --input: #E2D8CC;
   --brand: #E8556B; --brand-soft: #FCE8EA; --warning: #A86A12; --warning-soft: #FBF0D9;
-  --destructive: #C2412D; --ring: #9C8E85; --radius: 12px; --shadow-xs: 0 1px 2px rgb(43 26 18 / 0.05);
+  --destructive: #C2412D; --warning-text: #8F590C; --destructive-text: #B33A27; --ring: #9C8E85; --radius: 12px; --shadow-xs: 0 1px 2px rgb(43 26 18 / 0.05);
   --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #111111; --foreground: #FAFAF9; --card: #1A1A1A; --sidebar: #161616;
-    --primary: #F5F5F4; --primary-foreground: #141414; --muted: #232323; --accent: #262626;
-    --muted-foreground: #B8B8B6; --border: #2A2A2A; --input: #3A3A3A;
-    --brand: #F2707F; --brand-soft: #3B1F24; --warning: #E8B45A; --warning-soft: #33280F;
-    --destructive: #F07A66; --ring: #8C8079; --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+    --background: #1F1511; --foreground: #FBF3E8; --card: #2C1F19; --sidebar: #261A15;
+    --primary: #FDF4E4; --primary-foreground: #2B1A12; --muted: #372720; --accent: #372720;
+    --muted-foreground: #BBA596; --border: #3B2A22; --input: #4A382E;
+    --brand: #F2707F; --brand-soft: #4A2329; --warning: #E8B45A; --warning-soft: #33280F;
+    --destructive: #F07A66; --warning-text: #E8B45A; --destructive-text: #F07A66; --ring: #8C8079; --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
     color-scheme: dark;
   }
 }
@@ -73,8 +73,8 @@ html:not(.kbd) :is(button, summary, a):focus { outline: none; }
 .btn.primary:hover { background: color-mix(in srgb, var(--primary) 90%, var(--background)); }
 .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted-foreground); }
 .btn.ghost:hover { background: var(--accent); color: var(--foreground); }
-.btn.ghost.warn { color: var(--destructive); }
-.btn.danger { background: var(--destructive); border-color: var(--destructive); color: #fff; }
+.btn.ghost.warn { color: var(--destructive-text); }
+.btn.danger { background: var(--destructive); border-color: var(--destructive); color: var(--primary-foreground); }
 .btn.danger:hover { background: color-mix(in srgb, var(--destructive) 90%, #000); }
 .btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 35%, transparent); }
 .link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; font-size: 13px; color: var(--muted-foreground); }
@@ -83,7 +83,7 @@ html:not(.kbd) :is(button, summary, a):focus { outline: none; }
 
 .tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; border: 1px solid transparent;
   font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--muted); color: var(--muted-foreground); }
-.tag.guess, .tag.proposed { background: var(--warning-soft); color: var(--warning); }
+.tag.guess, .tag.proposed { background: var(--warning-soft); color: var(--warning-text); }
 .tag.likely, .tag.rejected, .tag.superseded, .tag.past, .tag.observed { background: var(--muted); color: var(--muted-foreground); }   /* states: neutral */
 .tag.sens { background: transparent; border-color: var(--border); color: var(--foreground); }
 
