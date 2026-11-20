@@ -2,6 +2,10 @@
 
 螺壳记忆每一版改了什么。现行的规则见 [DESIGN.md](DESIGN.md)；这里只记变化。
 
+## 0.44.1
+
+- `data/ask` 的处理习惯建议（`habit`）在 `facts` 里另给 `label`（哪个标签）和 `filter`（哪条规则）：动作是加标签、按规则处理时，邮件助手照这一样执行。连同原有的 `sender`（发件人地址）、`category`、`action`，就是点「好」以后邮件助手执行的全部内容。
+
 ## 0.44
 
 给 luoke-agent 写自己的字用：记忆照旧给自己的句子，旁边加代号和数字（字段见 `fixtures/agent/README.md`「代号和数字」）。

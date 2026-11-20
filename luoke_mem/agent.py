@@ -398,7 +398,7 @@ class Tool:
         and how it can be answered (`replies`: mem_reply's arguments as they are; `write`: the choices that carry what
         the user writes, as `text`)."""
         aid = str(args.get("id") or "")
-        a = next((x for x in self.mem.asks(status=list(ASK_STATUSES)) if str(x["id"]) == aid), None) if aid.isdigit() else None
+        a = next((x for x in self.mem.asks(status=list(ASK_STATUSES), now=self.now) if str(x["id"]) == aid), None) if aid.isdigit() else None
         if a is None:
             return {"found": False}
         item = self._ask_item(a)
@@ -426,7 +426,7 @@ class Tool:
         elif n:
             d = n.get("data") or {}
             if item["type"] == "habit":
-                facts = {k: d.get(k) for k in ("account", "sender", "name", "category", "action") if d.get(k)}
+                facts = {k: d.get(k) for k in ("account", "sender", "name", "category", "action", "label", "filter") if d.get(k)}
             elif item.get("basis") == "quiet":
                 ev = [r.get("data") for r in cites if r.get("speaker") == "third_party" and isinstance(r.get("data"), dict)]
                 facts = {"letters": max([int(e.get("count") or 0) for e in ev] or [0]),

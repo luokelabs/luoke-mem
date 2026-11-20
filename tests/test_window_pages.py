@@ -269,6 +269,25 @@ class WindowPagesTests(unittest.TestCase):
         for bad in ("999", "x", ""):
             self.assertEqual(self.read(f"data/ask?id={bad}")["found"], False)
 
+    def test_a_habit_with_what_luoke_mail_will_do(self):
+        """data/ask (0.44.1): a habit suggestion's facts are what luoke-mail carries out on 好 -- the sender's address,
+        the kind of mail and the action, and which label when it labels."""
+        mail = Memory(self.path, tool="luoke-mail")
+        rs = [mail.record("user", "activity", "加了标签：某商城", topic="mail-acted", ref="shop@x.example",
+                          happened_at=f"2026-11-0{i} 09:00:00", now=f"2026-11-0{i} 09:00:00") for i in (1, 2, 3)]
+        nid = mail.propose("preference", "某商城的促销邮件都加上标签", rs, why="多次这样处理", now=NOW,
+                           data={"account": "", "sender": "shop@x.example", "name": "某商城", "category": "promotion",
+                                 "action": "label", "label": "购物"})
+        mail.close()
+        with WholeMemory(self.path, regrade=False) as w:
+            aid = w.ask("suggestion", "「某商城」的「促销」邮件自动加上标签", "多次这样处理", about_note=nid,
+                        about_kind="preference", key=f"habit:{nid}", now=NOW,
+                        action={"tool": "luoke-mail", "capability": "habit", "params": {"note_id": nid}})
+        got = self.read(f"data/ask?id={aid}")
+        self.assertEqual((got["type"], got["facts"]), ("habit", {"sender": "shop@x.example", "name": "某商城",
+                                                                 "category": "promotion", "action": "label", "label": "购物"}))
+        self.assertEqual(got["affects"], [{"tool": "luoke-mail", "use": "habit"}])
+
     def test_a_confirmed_fact_the_letters_now_word_otherwise(self):
         """data/asks and data/ask (0.42): asked because the letters now say otherwise: `reworded`, with what they say."""
         mail = Memory(self.path, tool="luoke-mail")

@@ -77,7 +77,8 @@ JSON 按键排序、缩进两格。
   - `status`（`open`、`answered`、`dismissed`、`withdrawn`、`later`、`never`、`archived`）、`text`、`why`（记忆自己写的句子，
     用不用由 agent 定）；
   - `facts`：「为什么」凭的事实。`same_person`（`same_local`）：`local`（@ 前面那段）；`note` 的 `quiet`：`letters`（以前收到
-    几封）、`last`（最后一封的月份）；`reworded`：`newer`；`habit`：`account`、`sender`、`name`、`category`、`action`；
+    几封）、`last`（最后一封的月份）；`reworded`：`newer`；`habit`：`account`、`sender`（发件人地址）、`name`（显示名）、`category`、`action`，
+    `action` 是 `label`、`filter` 时另有同名的 `label`（哪个标签）、`filter`（哪条规则）；
     `unsubscribe`：`sender`、`times`（整批清掉几次）、`count`（共几封）、`days`；别的是 `{}`；
   - `affects`：答了改动哪个应用的哪件事，`[{tool, use}]`。按理解的种类：`fact` 是 `*`（螺壳的每个工具当作关于你的事实，
     比如邮件助手分拣、起草回复）·`fact`；`interest` 邮件助手 `digest_prefer`（挑订阅精选时优先）；`dislike` `digest_avoid`；
