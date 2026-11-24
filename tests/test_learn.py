@@ -571,6 +571,20 @@ class LearnTests(unittest.TestCase):
         self.assertEqual((sure["id"], sure["auto"]), (habit["id"], True))
         mail.close()
 
+    def test_a_rule_is_not_offered_as_a_habit(self):
+        """0.44.2: luoke-mail carries out archive, read and label by itself, not a rule (filter): a rule done by hand
+        is noted, never offered as "以后都这样？" and never runs by itself."""
+        mail = Memory(self.path, tool="luoke-mail")
+        key = {"account": "mbx-1", "sender": "list:news.shop", "name": "某商城", "category": "promotion", "by": "user"}
+        for i in range(3):
+            mail.record("user", "activity", "按规则处理", topic="mail-acted", happened_at="2026-10-14 09:0%d" % i,
+                        data=dict(key, action="filter", filter="from:news.shop", count=1))
+        L.ruminate(self.whole, NOW)
+        self.assertEqual([a for a in mail.asks(tool="luoke-mail", now=LATER) if a["kind"] == "suggestion"], [])
+        for n in mail.notes(kinds=["preference"]):
+            self.assertFalse(n["auto"])
+        mail.close()
+
     def test_a_label_the_user_adds_is_a_habit_too(self):
         """ADR 0016: adding a label can run by itself once confirmed; a habit per label."""
         mail = Memory(self.path, tool="luoke-mail")

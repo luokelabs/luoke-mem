@@ -426,7 +426,7 @@ class Tool:
         elif n:
             d = n.get("data") or {}
             if item["type"] == "habit":
-                facts = {k: d.get(k) for k in ("account", "sender", "name", "category", "action", "label", "filter") if d.get(k)}
+                facts = {k: d.get(k) for k in ("account", "sender", "name", "category", "action", "label") if d.get(k)}
             elif item.get("basis") == "quiet":
                 ev = [r.get("data") for r in cites if r.get("speaker") == "third_party" and isinstance(r.get("data"), dict)]
                 facts = {"letters": max([int(e.get("count") or 0) for e in ev] or [0]),

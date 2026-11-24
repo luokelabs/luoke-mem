@@ -127,7 +127,8 @@ MAX_ABOUT = 8                   # interests about the user drawn from mail, at m
 ALSO = {"mail-read": {"opened": 5, "senders": 2}}
 # What a habit may do by itself once the user confirmed it: only what can be undone, and the user is told (ADR 0012
 # amendment 4). Moving to the bin or to spam stays a suggestion.
-AUTO_ACTIONS = ("archive", "read", "label", "filter")   # + labelling, a filter suggestion (top-level ADR 0016)
+AUTO_ACTIONS = ("archive", "read", "label")   # what luoke-mail carries out by itself once the user says yes; a rule
+                                              # (filter) only as a Gmail filter, which IMAP cannot make: not offered
 # luoke-mail's triage categories, as the user reads them in a habit ("某商城的促销邮件都归档")
 CATEGORY_NAMES = {"work": "工作", "personal": "个人", "finance": "财务", "notification": "通知", "promotion": "促销",
                   "social": "社交", "phishing": "可疑", "other": "其他"}
