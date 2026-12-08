@@ -5,4 +5,10 @@
 {{rejected}}
 
 {{/rejected}}来源（每项一行）：
-{{sources}}
+{{sources}}{{#en}}
+
+The user's interface is in English. Write every interest and dislike "text" in English, even where the sources are in Chinese:
+- each interest as "Field: specific object", always with the colon, e.g. "US real estate: home prices in one ZIP code", "Ethereum: Layer 2 fees and ecosystem", "Team tools: project collaboration". Keep a specific place, object or stage when there is one.
+- at most 80 characters each (not 30 Chinese characters).
+- names of people, places, organisations and products stay as the sources write them; still never only a brand, product, sender or source name.
+- a topic already noted above is written exactly as it is listed there, even in Chinese.{{/en}}

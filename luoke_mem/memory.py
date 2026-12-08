@@ -111,16 +111,94 @@ BUSINESS = re.compile(r"账单|对账|银行|信用卡|支付|付款|收据|发�
 BUSINESS_CATEGORIES = {"账单", "通知", "交易", "安全", "行程", "订单", "收据", "transaction", "notification", "bill",
                        "security", "travel", "receipt", "finance", "phishing"}   # luoke-mail's triage codes (10-19)
 LATIN_ONLY = re.compile(r"^[\sA-Za-z0-9.&'+\-]+$")   # "Homefinch", "Northbay Bank": a brand alone, never a topic (10-19)
-SENDERISH = re.compile(r"(相关)?(动态|通知|资讯|更新|消息)$")   # "Brightdock 相关动态": a sender, not a topic
+                                                   # -- among what is written in Chinese; not in English (latin_side)
+SENDERISH = re.compile(r"(相关)?(动态|通知|资讯|更新|消息)$|(?i:\s*\b(news|updates?|newsletters?|digest|announcements?))$")
+                                                   # "Brightdock 相关动态", "Brightdock updates": a sender, not a topic
+CJK = re.compile(r"[\u3400-\u9fff]")
+LATIN_WORD = re.compile(r"[A-Za-z]{2,}")
 
 
-def _senderish(text: str | None) -> bool:
+def ui_english() -> bool:
+    """Whether what the user reads in 螺壳 is in English: LUOKE_LANG=en, which 螺壳 sets for the processes it starts
+    (anything else, or none, is Chinese). Read each time it is asked, never once on import, so one commit can be
+    evaluated in either language (LUOKE_LANG=en python3 bench/...)."""
+    return os.environ.get("LUOKE_LANG", "").strip().lower() == "en"
+
+
+# A topic, taste or dislike a model wrote for an English 螺壳 says so in its data ({"lang": "en"}): its Latin letters
+# are the user's language, not a brand left untranslated -- also once 螺壳 is back in Chinese (nothing written is
+# gone over again when the language changes).
+ENGLISH_KINDS = ("interest", "taste", "dislike")
+
+
+def _for_english(kind: str, text: str, data: dict | None, before: dict | None = None) -> dict | None:
+    """`data` with {"lang": "en"} added when 螺壳 is in English and the note is a topic with no Chinese in it. As in
+    Chinese, new data replaces what the note had; with none, what it had (`before`, a row with data_json) stays, and
+    only the mark is added."""
+    if not (ui_english() and kind in ENGLISH_KINDS and not CJK.search(text or "")):
+        return data
+    if data:
+        return dict(data, lang="en")
+    had = {}
+    if before and before.get("data_json"):
+        try:
+            had = json.loads(before["data_json"])
+        except ValueError:
+            had = {}
+    return dict(had if isinstance(had, dict) else {}, lang="en")
+
+
+def written_english(data) -> bool:
+    """Whether a note was written for an English 螺壳 (_for_english): its data as a dict or as stored (data_json)."""
+    if isinstance(data, str):
+        try:
+            data = json.loads(data)
+        except ValueError:
+            return False
+    return isinstance(data, dict) and data.get("lang") == "en"
+
+
+def latin_side(texts) -> bool:
+    """Whether what the user reads or writes here is in a Latin-script language (English): then a topic in Latin
+    letters is the user's own words, not a brand left untranslated. Few Chinese characters against many words (a Chinese
+    character is about half a word); no words, not English."""
+    cjk = words = 0
+    for t in texts:
+        t = t if isinstance(t, str) else ""
+        cjk += len(CJK.findall(t))
+        words += len(LATIN_WORD.findall(t))
+    return words >= 3 and cjk < words * 0.3
+
+
+def _senderish(text: str | None, latin: bool = False) -> bool:
     """A name that is a sender's news and nothing else ("Brightdock 相关动态", "以太坊相关动态", "Homefinch"): no field and
     its object. "美国房产：关注 00427 邮编的房价动态" names a field and what in it, and is a topic (the
-    rule is for a topic that is only a brand or a source, not for one that says what in it, by name)."""
+    rule is for a topic that is only a brand or a source, not for one that says what in it, by name). Where the user
+    reads and writes English (`latin`), Latin letters alone are just words ("Rust async runtimes"): only a sender's
+    news is."""
     text = text or ""
-    return ("：" not in text and ":" not in text and bool(SENDERISH.search(text))) or bool(
-        LATIN_ONLY.match(SENDERISH.sub("", text).strip() or "x"))
+    return ("：" not in text and ":" not in text and bool(SENDERISH.search(text))) or (not latin and bool(
+        LATIN_ONLY.match(SENDERISH.sub("", text).strip() or "x")))
+
+
+def record_texts(rows) -> list[str]:
+    """What records say, for latin_side: their text, what the user wrote and the mails' originals (not what a model
+    said of them). A row is (text, data_json)."""
+    out = []
+    for text, data_json in rows:
+        try:
+            d = json.loads(data_json) if data_json else {}
+        except ValueError:
+            d = {}
+        d = d if isinstance(d, dict) else {}
+        said = [d["text"]] if isinstance(d.get("text"), str) else []
+        for m in d.get("mails") if isinstance(d.get("mails"), list) else []:
+            if isinstance(m, dict):
+                said += [str(m.get("subject") or ""), str(m.get("text") or "")]
+        # the original if there is one; else the record's text (what the user typed), but not a tool's own wording
+        # around a name ("订阅「…」：本月 4 封"): that says nothing of the language
+        out += said or ([] if "「" in (text or "") else [text or ""])
+    return out
 MAX_ABOUT = 8                   # interests about the user drawn from mail, at most: few and right
 # and what else a topic needs, from its records' data: so many opened in all, so many senders (one subscription
 # read is that sender, not a topic)
@@ -988,6 +1066,7 @@ class Memory:
             data = dict(data or {}, about=about)
         plain = (kind == "fact" and not _needs_word(_kinds(sensitive) | self._cited_kinds(cites) | set(sensitive_kinds(text)))
                  and self._well_seen(cites, now))      # one rule for what others say: the evidence
+        data = _for_english(kind, text, data, n)
         if n:
             self.add_cites(n["id"], cites)
             self._mark(n["id"], _kinds(sensitive))
@@ -1020,21 +1099,23 @@ class Memory:
             with self._lock, self.db:
                 self.db.execute("UPDATE notes SET data_json=? WHERE id=?", (json.dumps(data, ensure_ascii=False), nid))
 
-    def _likely(self, kind: str, cites: list[int], text: str = "") -> bool:
+    def _likely(self, kind: str, cites: list[int], text: str = "", english: bool = False) -> bool:
         """Whether what the user's records say bears this understanding out (GRADES): one topic among the cited
         records that can tell this kind, seen often enough, on enough days, far enough apart. Opening business mail
-        (BUSINESS) is not reading, and an interest named after a sender (_senderish) is not a topic."""
+        (BUSINESS) is not reading, and an interest named after a sender (_senderish) is not a topic. `english`: the
+        note was written for an English 螺壳 (written_english), so Latin letters are words, as where the records are
+        English."""
         rules = GRADES.get(kind, {})
         if rules is None:
             return True
-        if kind == "interest" and _senderish(text):
-            return False
         ids = sorted(set(cites))
         if not ids:
             return False
         with self._lock:
             rows = self.db.execute(f"SELECT topic, happened_at, data_json, text FROM records WHERE speaker='user' AND id IN"
                                    f" ({','.join('?' * len(ids))})", ids).fetchall()
+        if kind == "interest" and _senderish(text, english or latin_side(record_texts((r[3], r[2]) for r in rows))):
+            return False
         by: dict = {}
         for topic, happened, data_json, words in rows:
             try:
@@ -1139,12 +1220,15 @@ class Memory:
             if kind == "fact":
                 self._reword(n, text)
             self.add_cites(n["id"], cites)
+            data = _for_english(kind, text, data, n)
             self._set_data(n["id"], data)
-            if n["status"] in ("proposed", "observed") and self._likely(kind, self._cites_of(n["id"]), text):
+            english = written_english(data) or written_english(n.get("data_json"))
+            if n["status"] in ("proposed", "observed") and self._likely(kind, self._cites_of(n["id"]), text, english):
                 self._take_effect(n["id"], why, now)
                 self._supersede(n["id"])
             return n["id"]
-        likely = self._likely(kind, cites, text)
+        data = _for_english(kind, text, data)
+        likely = self._likely(kind, cites, text, written_english(data))
         new = self._note(kind, text, "inferred", "active" if likely else "proposed", cites, why=why, topic=topic,
                          now=now, data=data)
         if likely:
@@ -2326,7 +2410,7 @@ class WholeMemory(Memory):
                 plain = kind == "fact" and not _needs_word(sensitive_kinds(text)) and self._well_seen(cites, now)
                 if not plain:
                     down["proposed"].append(nid)
-            elif not self._likely(kind, cites, text):
+            elif not self._likely(kind, cites, text, written_english(data_json)):
                 down["proposed"].append(nid)
         with self._lock:                         # interests drawn from mail: the best MAX_ABOUT, the rest wait
             mail = [r[0] for r in self.db.execute(

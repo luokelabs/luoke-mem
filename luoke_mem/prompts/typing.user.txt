@@ -11,4 +11,7 @@
 {{dismissed}}
 
 {{/dismissed}}用户打的字（按时间，每段一行）：
-{{segments}}
+{{segments}}{{#en}}
+
+The user's interface is in English. Write each interest "text" in English, even where all the typing is in Chinese (translate the interest; the user reads English), e.g. "Local LLM inference optimisation", "My child's school admissions"; at most 50 characters each (not 20 Chinese characters). A topic already noted above is written exactly as it is listed there, even in Chinese.
+Terms are the user's own words: write each exactly as the user typed it, in the language they typed it in, never translated.{{/en}}

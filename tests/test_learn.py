@@ -878,6 +878,31 @@ class LearnTests(unittest.TestCase):
         self.assertEqual((out["stopped"], out["terms"]), (None, ["行云"]))      # read after all
         self.assertEqual(L.size(self.whole, "typing", 40, 6000), (40, 6000))  # and back to full size
 
+    def test_a_topic_in_english_is_a_topic_where_the_user_reads_english(self):
+        """Latin words alone are a brand among Chinese, not where the mail is English."""
+        from luoke_mem import topics as T
+        from luoke_mem.memory import latin_side
+        self.assertTrue(latin_side(["Rustacean Weekly", "Tokio 1.40 ships a new scheduler for async runtimes"]))
+        self.assertFalse(latin_side(["以太坊 Layer2 的手续费这周又降了一半", "Homefinch"]))
+        self.assertFalse(T.brand("Rust async runtimes", [], latin=True) or T.brand("Machine learning: local inference", [], latin=True))
+        self.assertTrue(T.brand("Rust async runtimes", []))                          # among Chinese: as before
+        self.assertTrue(T.brand("Rustacean Weekly", ["Rustacean Weekly"], latin=True) and T.brand("Rustacean updates", [], latin=True)
+                        and T.brand("The Rustacean weekly", ["Rustacean"], latin=True))
+        mail = Memory(self.path, tool="luoke-mail")
+        for m in (8, 9):
+            mail.record("user", "activity", "订阅「Rustacean」：本月 4 封、打开 3 封", topic="mail-read", ref=f"list:rust@2026-{m:02d}",
+                        happened_at=f"2026-{m:02d}-28", data={"sender": "list:rust", "name": "Rustacean", "count": 4, "opened": 3,
+                                                               "mails": [{"subject": "Async in 2026", "text": "Tokio and smol compared:"
+                                                                          " work stealing, io_uring and cancellation safety"}]})
+        batch = T.sources(T._rows(self.whole, NOW))
+        self.assertTrue(batch[0]["latin"])
+        found = {"interests": [{"text": "Rust async runtimes", "evidence": [1]}, {"text": "Rustacean", "evidence": [1]},
+                               {"text": "Rustacean news", "evidence": [1]}], "dislikes": []}
+        out = T.take(self.whole, found, batch, [], "2026-10-14 10:00:00")
+        self.assertEqual([self.whole.note(n)["text"] for n in out["tastes"]], ["Rust async runtimes"])
+        self.assertEqual(L._tidy(self.whole, "2026-10-15 10:00:00"), 0)                 # and stays
+        mail.close()
+
     def test_review_of_10_22(self):
         """A brand behind a field, what is in effect too, and one doing counted once."""
         from luoke_mem import topics as T

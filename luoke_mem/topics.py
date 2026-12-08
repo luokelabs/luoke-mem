@@ -22,7 +22,8 @@ import time
 
 from . import prompt_files
 from .hub import Hub, HubError, Stop
-from .memory import LATIN_ONLY, MAX_ABOUT, SENDERISH, WITHDRAW_ASKS, WholeMemory, _day, _evidence, _same, _senderish, said_no
+from .memory import (LATIN_ONLY, MAX_ABOUT, SENDERISH, WITHDRAW_ASKS, WholeMemory, _day, _evidence, _same, _senderish,
+                     latin_side, said_no, ui_english)
 from .sensitive import never_kept
 
 TASK = "topics"                     # the hub task luoke-mem.topics
@@ -38,6 +39,8 @@ TEXT_CHARS = 280                    # of each original
 SOURCE_CHARS = 1200                 # of a source in all
 INTEREST_CHARS = 60                 # a field and its object take room: 128 GB named them longer (10-20 eval), and
                                     # more by name on oMLX 0.7.2 (43 characters, 10-26): the prompt still asks for 30
+INTEREST_CHARS_EN = 160             # in English (LUOKE_LANG=en) a topic is written in letters: the prompt asks for
+                                    # 80 characters, with the same room again as the Chinese
 MAX_INTERESTS, MAX_DISLIKES = 5, 3  # a request names at most so many
 WHY = "从你在邮件里写的、读的和精选反馈看出来的"
 TASTE_WHY = "从你在邮件助手里的标签、打开和反馈看出来的"
@@ -49,8 +52,14 @@ VERSION = "6"
 
 # the prompt, its user turn and the answer's form: luoke_mem/prompts/topics.* (top-level ADR 0019); a change to
 # what they ask is a new VERSION above
-P = prompt_files.load(TASK, user=("known", "rejected", "sources"))
+P = prompt_files.load(TASK, user=("known", "rejected", "sources", "en"))
 PROMPT, SCHEMA, PROMPT_SHA256 = P["system"], P["schema"], P["sha256"]
+EN_CHARS = len(prompt_files.section(P["user"], "en"))   # what the English note adds to a request
+
+
+def interest_chars() -> int:
+    """How long a topic or dislike may be: in the language 螺壳 is in (memory.ui_english), as the prompt asks."""
+    return INTEREST_CHARS_EN if ui_english() else INTEREST_CHARS
 
 
 # ---- what is kept between runs ---------------------------------------------------------------------------------
@@ -149,7 +158,7 @@ def sources(rows: list[dict]) -> list[dict]:
         for line in s["lines"]:
             text += f"；{line[:120]}"
         out.append({"key": s["key"], "name": s["name"], "ids": sorted(s["ids"]), "topics": s["topics"],
-                    "text": text[:SOURCE_CHARS]})
+                    "text": text[:SOURCE_CHARS], "latin": latin_side(p for o in s["originals"] for p in o)})
     return out
 
 
@@ -236,9 +245,11 @@ def _lines(items: list[str]) -> str:
 
 
 def messages(batch: list[dict], known: list[str], rejected: list[str]) -> list[dict]:
+    """The request for a batch. While 螺壳 is in English (LUOKE_LANG=en) the user turn ends with a note in English
+    (the `en` section: topics in English, names as written, English lengths); in Chinese it is what it always was."""
     text = prompt_files.fill(P["user"], {
         "known": _lines(known), "rejected": _lines(rejected),
-        "sources": "\n".join(f"{i}. {s['text']}" for i, s in enumerate(batch, 1)),
+        "sources": "\n".join(f"{i}. {s['text']}" for i, s in enumerate(batch, 1)), "en": "1" if ui_english() else "",
     }, f"{TASK}.user.txt")
     return [{"role": "system", "content": PROMPT}, {"role": "user", "content": text}]
 
@@ -266,33 +277,49 @@ def parse(content: str, count: int) -> dict:
         except ValueError:
             obj = {}
     out: dict = {"interests": [], "dislikes": []}
+    longest = interest_chars()
     for key, most in (("interests", MAX_INTERESTS), ("dislikes", MAX_DISLIKES)):
         for item in (obj.get(key) if isinstance(obj, dict) else None) or []:
             if not isinstance(item, dict):
                 continue
             text = " ".join(str(item.get("text") or "").split())
             ev = sorted({int(x) for x in item.get("evidence") or [] if isinstance(x, (int, float)) and 1 <= int(x) <= count})
-            if text and len(text) <= INTEREST_CHARS and ev and not never_kept(text):
+            if text and len(text) <= longest and ev and not never_kept(text):
                 out[key].append({"text": text, "evidence": ev})
         out[key] = out[key][:most]
     return out
 
 
-def brand(text: str, names: list[str] = ()) -> bool:
+def brand(text: str, names: list[str] = (), latin: bool = False) -> bool:
     """A name that is only a brand, a product or a source (Homefinch, Quillchain Talk, X 相关动态): not a topic
     ("不能称之为话题，从标题直接截取"). Latin words alone; a source it rests on; or, behind a field ("加密货币：Lumenfold
     相关动态"), a source's name, or Latin words named as a sender's news. "以太坊：Layer2" is a field and
-    its object, and stays."""
-    sources = {n.strip().lower() for n in names}
+    its object, and stays. Where the user reads and writes English (`latin`, memory.latin_side), Latin words alone are
+    a topic ("Rust async runtimes"); a source's name with nothing else ("Homefinch weekly") still is not. So too where
+    螺壳 is in English (the caller says so: take, learn._tidy): the model was asked for English."""
+    sources = {n.strip().lower() for n in names if n and n.strip()}
     whole = SENDERISH.sub("", text).strip()
-    if not whole or _senderish(text) or whole.lower() in sources:
+    if not whole or _senderish(text, latin) or whole.lower() in sources:
         return True
+    if latin and sources:
+        rest = whole.lower()
+        for n in sorted(sources, key=len, reverse=True):
+            rest = rest.replace(n, " ")
+        if not re.sub(r"(?i)\b(weekly|daily|monthly|the|from|by|of)\b|[\W_]", "", rest):
+            return True
     tail = text.split("：")[-1].split(":")[-1] if ("：" in text or ":" in text) else ""
     if not tail:
         return False
     bare = SENDERISH.sub("", tail).strip()
-    return (not bare or bare.lower() in sources
-            or (bool(SENDERISH.search(tail)) and bool(LATIN_ONLY.match(bare))))
+    named_news = bool(SENDERISH.search(tail)) and bool(LATIN_ONLY.match(bare))
+    if named_news and ui_english():     # in English every object is Latin: a sender's news is a name ("Lumenfold
+        named_news = len(bare.split()) <= 3   # news"), not a whole phrase ("JLPT N2 listening practice via NHK Easy News")
+    return not bare or bare.lower() in sources or named_news
+
+
+def latin_of(sources: list[dict]) -> bool:
+    """Whether these sources (what the model read) are in English: most of them, by their originals."""
+    return bool(sources) and sum(bool(s.get("latin")) for s in sources) * 2 > len(sources)
 
 
 # ---- deciding -------------------------------------------------------------------------------------------------
@@ -325,7 +352,8 @@ def take(whole: WholeMemory, found: dict, batch: list[dict], blocked: list[str],
     for key, kind in (("interests", "interest"), ("dislikes", "dislike")):
         for c in found[key]:
             cited = [batch[n - 1] for n in c["evidence"]]
-            if any(_same(c["text"], b) for b in blocked) or brand(c["text"], [s["name"] for s in cited]):
+            if any(_same(c["text"], b) for b in blocked) or brand(c["text"], [s["name"] for s in cited],
+                                                                  latin_of(cited) or ui_english()):
                 continue                         # a brand or a sender's news alone ("以太坊相关动态"): neither taste nor
                                                  # interest; named in words next time
             ids = _gather(whole, f"mail-{kind}", c["text"], [i for s in cited for i in s["ids"]], now)
@@ -346,7 +374,7 @@ def take(whole: WholeMemory, found: dict, batch: list[dict], blocked: list[str],
             if taste:
                 out["tastes"].append(taste)
             same = whole._same_note("interest", c["text"])   # about the user: few and right, borne out by the table
-            if same or (whole._likely("interest", ids, c["text"]) and _about(whole) < MAX_ABOUT):
+            if same or (whole._likely("interest", ids, c["text"], ui_english()) and _about(whole) < MAX_ABOUT):
                 nid = whole.conclude("interest", c["text"], ids, why=WHY, now=now)
                 if nid:
                     out["interests"].append(nid)
@@ -389,7 +417,7 @@ def run(whole: WholeMemory, hub: Hub, *, force: bool = False, now: float | None 
     todo = [s for s in every if s["key"] in pending]
     known = list(dict.fromkeys(x["text"] for x in whole.notes(kinds=["interest", "taste"], status=["active"])))[:30]
     blocked = [x["text"] for x in whole.notes(kinds=["interest", "taste", "dislike"], status=["rejected"])]
-    overhead = len(PROMPT) + sum(len(t) + 4 for t in known + blocked) + 200
+    overhead = len(PROMPT) + sum(len(t) + 4 for t in known + blocked) + 200 + (EN_CHARS if ui_english() else 0)
     result: dict = {"ran": True, "records": len(new), "sources": 0, "interests": 0, "tastes": 0, "dislikes": 0, "stopped": None}
     from .learn import GIVE_UP, answered, failed, size
     per, chars = size(whole, "topics", int(params.get("batch") or BATCH), int(params.get("max_chars") or MAX_CHARS))

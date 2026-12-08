@@ -8,3 +8,4 @@ HOME = tempfile.mkdtemp(prefix="luoke-test-home-")
 os.environ["LUOKE_MEM_TEST"] = "1"
 os.environ["LUOKE_HOME"] = HOME
 os.environ.pop("LUOKE_HUB_SOCKET", None)
+os.environ.pop("LUOKE_LANG", None)       # 螺壳 in Chinese, unless a test says otherwise

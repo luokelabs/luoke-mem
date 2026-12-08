@@ -3,7 +3,7 @@
   "accessory": "luoke-mem",
   "bundle_id": "ai.luoke.memory",
   "name": "螺壳记忆",
-  "version": "0.44.3",
+  "version": "0.45.0",
   "type": "component",
   "entry": [
     "-m",

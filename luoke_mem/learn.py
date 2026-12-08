@@ -22,7 +22,8 @@ import time
 from . import fit, prompt_files
 from .hub import Hub, HubError, Stop
 from .memory import (ACTION_NAMES, AUTO_ACTIONS, CATEGORY_NAMES, GRADES, KEEPER, SAME_PERSON, WITHDRAW_ASKS, _alias_key,
-                     _day, _int, action_name, KIND_NAMES, WholeMemory, _days, _same, ask_reason, same_person_key)
+                     _day, _int, action_name, KIND_NAMES, WholeMemory, _days, _same, ask_reason, same_person_key, ui_english,
+                     written_english)
 from .sensitive import never_kept
 
 TASK = "typing"                     # the hub task luoke-mem.typing (luoke-core V1 §8)
@@ -41,6 +42,8 @@ SEGMENT_CHARS = 300                 # of one segment sent at most
 WAIT_FOR = ("power_cooldown", "background_busy", "idle_job")
 WAIT_LIMIT = 300
 TERM_CHARS, INTEREST_CHARS = (2, 12), 20
+INTEREST_CHARS_EN = 60              # in English (LUOKE_LANG=en) an interest is written in letters: the prompt asks for
+                                    # 50; terms stay in the user's own words, whatever the language (TERM_CHARS)
 # Everyday words a term must not be, whatever the model says (luoke-mem#2): the input method's dictionary has them.
 # Coarse first: the commonest words, Chinese and English; what slips through the user can strike.
 COMMON_WORDS = frozenset("""
@@ -90,8 +93,14 @@ thanks thank please sorry good great nice cool fine sure well just like really
 ENGLISH_COMMON = COMMON_WORDS | SENTENCE_WORDS    # a name is none of these; only SENTENCE_WORDS come off its ends
 
 # the prompt, its user turn and the answer's form: luoke_mem/prompts/typing.* (top-level ADR 0019)
-P = prompt_files.load(TASK, user=("known", "watching", "rejected", "dismissed", "segments"))
+P = prompt_files.load(TASK, user=("known", "watching", "rejected", "dismissed", "segments", "en"))
 PROMPT, SCHEMA, PROMPT_SHA256 = P["system"], P["schema"], P["sha256"]
+EN_CHARS = len(prompt_files.section(P["user"], "en"))   # what the English note adds to a request
+
+
+def interest_chars() -> int:
+    """How long an interest from typing may be: in the language 螺壳 is in (memory.ui_english), as the prompt asks."""
+    return INTEREST_CHARS_EN if ui_english() else INTEREST_CHARS
 
 
 # ---- what luoke-mem keeps for itself while learning ---------------------------------------------------------
@@ -174,9 +183,12 @@ def _lines(items: list[str]) -> str:
 
 
 def messages(batch: list[dict], known: list[str], watching: list[str], rejected: list[str], dismissed: list[str]) -> list[dict]:
+    """The request for a batch. While 螺壳 is in English (LUOKE_LANG=en) the user turn ends with a note in English
+    (the `en` section: interests in English, terms as typed); in Chinese it is what it always was."""
     text = prompt_files.fill(P["user"], {
         "known": _lines(known), "watching": _lines(watching), "rejected": _lines(rejected), "dismissed": _lines(dismissed),
         "segments": "\n".join(f"{i}. {' '.join(s['text'].split())[:SEGMENT_CHARS]}" for i, s in enumerate(batch, 1)),
+        "en": "1" if ui_english() else "",
     }, f"{TASK}.user.txt")
     return [{"role": "system", "content": PROMPT}, {"role": "user", "content": text}]
 
@@ -318,7 +330,7 @@ def _term(whole: WholeMemory, text: str, blocked: list[str], now: str, moved: in
 
 def _interest(whole: WholeMemory, text: str, ids: list[int], blocked: list[str], now: str, moved: int = 0) -> int | str:
     """The interest's note (in effect, or waiting for the user while its evidence gathers), or "blocked"."""
-    if len(text) > INTEREST_CHARS or never_kept(text) or any(_same(text, b) for b in blocked):
+    if len(text) > interest_chars() or never_kept(text) or any(_same(text, b) for b in blocked):
         _drop_candidate(whole, "interest", text)
         return "blocked"
     row = _candidate(whole, "interest", text, ids, now)
@@ -480,6 +492,17 @@ def ruminate(whole: WholeMemory, now: float | None = None) -> dict:
     return done
 
 
+def _latin(whole: WholeMemory, ids: list[int]) -> bool:
+    """Whether the records a note rests on are in English (memory.latin_side)."""
+    from .memory import latin_side, record_texts
+    if not ids:
+        return False
+    with whole._lock:
+        rows = whole.db.execute(f"SELECT text, data_json FROM records WHERE id IN ({','.join('?' * len(ids))})",
+                                list(ids)).fetchall()
+    return latin_side(record_texts((r[0], r[1]) for r in rows))
+
+
 def _tidy(whole: WholeMemory, at: str) -> int:
     """What is already there, put through what new understanding goes through (in effect as well as
     guesses): an everyday word as a term, a topic from typing on one segment, a name that is only a
@@ -504,7 +527,7 @@ def _tidy(whole: WholeMemory, at: str) -> int:
                                     or (sum(_times(r["text"], n["text"]) for r in _typed(whole, containing=n["text"])) < ASK_TIMES
                                         and '"person"' not in (n["data_json"] or ""))):   # a name: from the mail
             aside.append(n["id"])               # the second: counted inside longer words before 0.26.3
-        elif n["kind"] in ("interest", "taste") and brand(n["text"]):
+        elif n["kind"] in ("interest", "taste") and brand(n["text"], latin=written_english(n["data_json"]) or _latin(whole, cited)):
             aside.append(n["id"])
         elif n["kind"] in ("interest", "dislike") and cited and _only_labels(whole, cited):
             aside.append(n["id"])               # a label one made says one keeps things in order (ADR 0015)
@@ -976,7 +999,7 @@ def _learn(whole: WholeMemory, hub: Hub, *, force: bool, now: float) -> dict:
         watching = [r[0] for r in whole.db.execute("SELECT text FROM candidates WHERE kind='interest' ORDER BY last_seen DESC"
                                                     " LIMIT ?", (KNOWN_MOST,))]     # the newest: the prompt keeps its room
     known = known[:KNOWN_MOST]
-    overhead = len(PROMPT) + sum(len(t) + 4 for t in known + watching + rejected + dismissed) + 200
+    overhead = len(PROMPT) + sum(len(t) + 4 for t in known + watching + rejected + dismissed) + 200 + (EN_CHARS if ui_english() else 0)
     result: dict = {"ran": True, "segments": 0, "terms": [], "interests": [], "stopped": None}
     before = _ours(whole)
     held: dict = {}                                  # (kind, text) -> why it did not come in

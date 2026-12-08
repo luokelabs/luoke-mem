@@ -15,6 +15,7 @@ Two things are left, neither of them about privacy:
 in the text (mask it rather than drop it); sensitive says there is a credential or a sensitive mark."""
 from __future__ import annotations
 
+import os
 import re
 
 SENSITIVE_KINDS = {"health": "健康", "finance": "财务", "legal": "法律纠纷", "belief": "宗教和政治"}
@@ -26,6 +27,16 @@ _KINDS = {
                                                                                     # 病毒, 螺壳体检 (luoke-mem#7)
     "legal": re.compile(r"诉讼|起诉|律师函|官司|离婚|仲裁"),
     "belief": re.compile(r"宗教|信仰|政治|党员"),
+}
+# The same, in English, while 螺壳 is in English (LUOKE_LANG=en): a model then writes topics in English, and a health
+# topic must still wait for the user's word. Coarse, like the Chinese: a backstop, what slips through the user can strike.
+_KINDS_EN = {
+    "health": re.compile(r"\b(?:health(?!y)\w*|medical|medicine|medication|prescription|illness|disease|diagnos\w*|"
+                         r"hospital\w*|clinic|surgery|surgical|therapy|therapist|pregnan\w*|psycholog\w*|psychiatr\w*|"
+                         r"depression|anxiety|cancer|diabetes|check-?ups?|physiotherapy|rehab\w*)\b", re.I),
+    "legal": re.compile(r"\b(?:lawsuits?|litigation|sued|suing|attorneys?|lawyers?|divorce\w*|arbitration|court cases?|"
+                        r"legal disputes?|cease and desist)\b", re.I),
+    "belief": re.compile(r"\b(?:religio\w*|faith|politic\w*|party members?|party membership)\b", re.I),
 }
 
 # a value said to be a password or a code, right after the word (密码是 abc123, 验证码：482913, code 482913)
@@ -109,8 +120,10 @@ def never_kept(text: str | None) -> bool:
 
 
 def sensitive_kinds(text: str | None) -> list[str]:
-    """The kinds of sensitive context in the text, to mark it with: [] when there is none. Money is not one."""
-    return [k for k, rx in _KINDS.items() if rx.search(text or "")]
+    """The kinds of sensitive context in the text, to mark it with: [] when there is none. Money is not one. While
+    螺壳 is in English (LUOKE_LANG=en, read each time) English words count too."""
+    english = os.environ.get("LUOKE_LANG", "").strip().lower() == "en"
+    return [k for k, rx in _KINDS.items() if rx.search(text or "") or (english and _KINDS_EN[k].search(text or ""))]
 
 
 def sensitive(text: str | None) -> bool:

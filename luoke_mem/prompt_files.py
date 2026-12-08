@@ -48,6 +48,12 @@ def fill(template: str, values: dict, where: str) -> str:
     return PLACEHOLDER.sub(lambda m: str(values[m.group(1)]), kept)
 
 
+def section(template: str, name: str) -> str:
+    """What the section {{#name}}...{{/name}} holds ("" without one): what keeping it adds to a request."""
+    m = next((m for m in SECTION.finditer(template) if m.group(1) == name), None)
+    return m.group(2) if m else ""
+
+
 def files(task: str) -> list:
     """The task's files, sorted: what its fingerprint covers (exactly these names: an editor's backup is not one)."""
     return sorted(f for f in os.listdir(DIR) if f in {task + k for k in KINDS} or f == "_shared.txt")

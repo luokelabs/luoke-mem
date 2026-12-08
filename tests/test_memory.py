@@ -955,6 +955,15 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(self.mem.note(self.mem.conclude("interest", "Northbay Bank", ids))["confidence"], "guess")
         self.assertEqual(self.mem.note(self.mem.conclude("interest", "虚拟银行：香港的数字银行", ids))["confidence"], "likely")
 
+    def test_latin_words_are_an_interest_where_the_mail_is_english(self):
+        """beta 2.1: an English topic is not a brand where what the user reads is English; a sender's news still is."""
+        mail = lambda s, m: self.mem.record("user", "activity", f"订阅「{s}」：本月 4 封、打开 3 封", topic="mail-read",   # noqa: E731
+                                            happened_at=f"2026-{m:02d}-28", data={"sender": s, "opened": 3, "mails": [
+                                                {"subject": "Async in 2026", "text": "Tokio and smol compared: work stealing and io_uring"}]})
+        ids = [mail("list:a", 6), mail("list:b", 8), mail("list:a", 9)]
+        self.assertEqual(self.mem.note(self.mem.conclude("interest", "Rust async runtimes", ids))["confidence"], "likely")
+        self.assertEqual(self.mem.note(self.mem.conclude("interest", "Rust updates", ids))["confidence"], "guess")
+
     def test_what_the_user_said_stays_when_a_thing_of_the_past_is_seen_again(self):
         """Coming back from the past keeps the user's word -- a confirmed note is sure
         again; one they said was over is a guess, with their words and when they said it still on it."""
